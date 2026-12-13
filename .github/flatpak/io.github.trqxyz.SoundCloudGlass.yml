@@ -1,6 +1,6 @@
 app-id: io.github.trqxyz.SoundCloudGlass
 runtime: org.gnome.Platform
-runtime-version: "48"
+runtime-version: "49"
 sdk: org.gnome.Sdk
 command: soundcloud-desktop
 
@@ -28,6 +28,9 @@ finish-args:
 modules:
   - name: soundcloud-glass
     buildsystem: simple
+    build-options:
+      strip: false
+      no-debuginfo: true
     build-commands:
       - install -Dm755 soundcloud-desktop /app/bin/soundcloud-desktop
       - install -Dm644 assets/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/io.github.trqxyz.SoundCloudGlass.png

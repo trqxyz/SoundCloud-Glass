@@ -281,12 +281,12 @@ jobs:
       - name: Mark binaries executable
         run: chmod +x target/release/soundcloud-desktop target/release/scd-package
 
-      - name: Install Flatpak builder and GNOME 48 runtime
+      - name: Install Flatpak builder and GNOME 49 runtime
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder ostree appstream
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils ostree appstream
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y --noninteractive flathub org.gnome.Platform//48 org.gnome.Sdk//48
+          flatpak install --user -y --noninteractive flathub org.gnome.Platform//49 org.gnome.Sdk//49
 
       - name: Build Flatpak
         run: |

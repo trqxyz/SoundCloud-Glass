@@ -53,9 +53,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils \
             libasound2-dev protobuf-compiler cmake clang libclang-dev \
-            pkg-config flatpak flatpak-builder ostree appstream
+            pkg-config flatpak flatpak-builder elfutils ostree appstream
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y --noninteractive flathub org.gnome.Platform//48 org.gnome.Sdk//48
+          flatpak install --user -y --noninteractive flathub org.gnome.Platform//49 org.gnome.Sdk//49
 
       - name: Install Rust toolchain
         run: rustup toolchain install
