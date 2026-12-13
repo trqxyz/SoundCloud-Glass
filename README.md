@@ -31,7 +31,7 @@
 | Linux | x64, ARM64 | DEB, RPM, AppImage, Arch (`.pkg.tar.zst`), Portable `tar.gz` (с `install.sh`) |
 | Linux (Flatpak) | x64 | `.flatpak` bundle + Flatpak-репозиторий (`io.github.trqxyz.SoundCloudGlass`) |
 | Windows | x64 | Setup EXE, MSI, Portable ZIP, Portable EXE |
-| macOS | Apple Silicon, Intel | DMG, `.app.tar.gz` |
+| macOS | Apple Silicon | DMG, `.app.tar.gz` |
 
 #### Установка через Flatpak
 
