@@ -1,0 +1,101 @@
+name: Build SoundCloud Glass
+on:
+  workflow_dispatch:
+  push:
+    tags: ['glass-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: linux-x64, os: ubuntu-22.04, deb: amd64, rpm: x86_64}
+          - {name: linux-arm64, os: ubuntu-24.04-arm, deb: arm64, rpm: aarch64}
+          - {name: windows-x64, os: windows-latest}
+          - {name: macos-arm64, os: macos-15, app: arm64, dmg: aarch64}
+          - {name: macos-intel, os: macos-15-intel, app: x64, dmg: x64}
+    env:
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_STRIP: debuginfo
+      CARGO_INCREMENTAL: '0'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+      - name: Build and test UI
+        working-directory: ui
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils libasound2-dev protobuf-compiler cmake clang libclang-dev pkg-config
+          echo LIBOPUS_STATIC=1 >> "$GITHUB_ENV"
+      - name: Windows tools
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install protoc nasm -y --no-progress
+      - name: macOS tools
+        if: runner.os == 'macOS'
+        run: brew install autoconf automake libtool protobuf
+      - name: Build native client
+        run: |
+          rustup toolchain install
+          cargo build --release --locked --bin scd-package --bin soundcloud-desktop
+          mkdir -p bundle
+          node -e "const v=require('fs').readFileSync('Cargo.toml','utf8').match(/^version = \"([^\"]+)\"/m)[1];console.log('V='+v)" >> "$GITHUB_ENV"
+      - name: DEB, RPM, tar and AppImage
+        if: runner.os == 'Linux'
+        run: |
+          pkg=target/release/scd-package
+          bin=target/release/soundcloud-desktop
+          tar -C target/release -czf "bundle/${{ matrix.name }}.tar.gz" soundcloud-desktop
+          "$pkg" linux-deb --bin "$bin" --version "$V" --arch "${{ matrix.deb }}" --out bundle
+          "$pkg" linux-rpm --bin "$bin" --version "$V" --arch "${{ matrix.rpm }}" --out bundle
+          "$pkg" linux-appimage --bin "$bin" --version "$V" --arch "${{ matrix.deb }}" --out "$PWD/bundle"
+      - name: Portable EXE, setup and MSI
+        if: runner.os == 'Windows'
+        run: |
+          cargo build --release --locked --bin soundcloud-uninstall
+          pkg=target/release/scd-package.exe
+          bin=target/release/soundcloud-desktop.exe
+          cp "$bin" bundle/soundcloud-desktop-portable.exe
+          "$pkg" windows-setup --app-exe "$bin" --uninstall-exe target/release/soundcloud-uninstall.exe --version "$V" --out bundle
+          "$pkg" webview2 --out "$RUNNER_TEMP/MicrosoftEdgeWebview2Setup.exe"
+          "$pkg" windows-msi --app-exe "$bin" --version "$V" --webview2-bootstrapper "$RUNNER_TEMP/MicrosoftEdgeWebview2Setup.exe" --out "$RUNNER_TEMP/msi"
+          cp "$RUNNER_TEMP"/msi/*.msi bundle/
+      - name: macOS application and disk image
+        if: runner.os == 'macOS'
+        run: |
+          pkg=target/release/scd-package
+          "$pkg" mac-app --bin target/release/soundcloud-desktop --version "$V" --arch "${{ matrix.app }}" --out "$RUNNER_TEMP/app"
+          cp "$RUNNER_TEMP"/app/*.tar.gz bundle/
+          "$pkg" mac-dmg --app "$RUNNER_TEMP/app/soundcloud-desktop.app" --version "$V" --arch "${{ matrix.dmg }}" --out "$PWD/bundle"
+      - uses: actions/upload-artifact@v6
+        if: success() || failure()
+        with:
+          name: SoundCloud-Glass-${{ matrix.name }}
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 7
