@@ -39,9 +39,6 @@ jobs:
           - {name: linux-x64, os: ubuntu-22.04, deb: amd64, rpm: x86_64, arch: x86_64}
           - {name: linux-arm64, os: ubuntu-24.04-arm, deb: arm64, rpm: aarch64, arch: aarch64}
           - {name: windows-x64, os: windows-latest}
-          - {name: macos-arm64, os: macos-15, app: arm64, dmg: aarch64}
-          - {name: macos-intel, os: macos-15-intel, app: x64, dmg: x64}
-    if: ${{ !startsWith(matrix.name, 'macos-') || github.event_name != 'workflow_dispatch' || inputs.include_macos }}
     env:
       CARGO_PROFILE_RELEASE_LTO: 'thin'
       CARGO_PROFILE_RELEASE_STRIP: debuginfo
@@ -52,15 +49,15 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v5
         with:
           version: 10.28.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: pnpm
@@ -90,10 +87,6 @@ jobs:
         run: |
           choco install protoc nasm -y --no-progress
           python -m pip install --quiet pefile
-
-      - name: macOS tools
-        if: runner.os == 'macOS'
-        run: brew install autoconf automake libtool protobuf
 
       - name: Install Rust toolchain
         run: rustup toolchain install
@@ -132,7 +125,7 @@ jobs:
 
       - name: Upload Linux x64 binary for Flatpak
         if: matrix.name == 'linux-x64'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: linux-x64-bin
           path: |
@@ -159,8 +152,91 @@ jobs:
           cp LICENSE "$RUNNER_TEMP/portable/LICENSE"
           pwsh -NoProfile -Command "Compress-Archive -Path '$env:RUNNER_TEMP\\portable\\*' -DestinationPath 'bundle\\SoundCloud-Glass-x64-portable.zip' -Force"
 
+      - name: Sign updatable packages (optional)
+        env:
+          TAURI_UPDATER_PRIVATE_KEY: ${{ secrets.TAURI_UPDATER_PRIVATE_KEY || secrets.GLASS_UPDATER_PRIVATE_KEY }}
+          TAURI_UPDATER_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_UPDATER_PRIVATE_KEY_PASSWORD || secrets.GLASS_UPDATER_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -z "${TAURI_UPDATER_PRIVATE_KEY:-}" ]; then
+            echo "No updater private key configured; skipping minisign signatures."
+            exit 0
+          fi
+          pkg=target/release/scd-package
+          if [ "$RUNNER_OS" = "Windows" ]; then pkg=target/release/scd-package.exe; fi
+          shopt -s nullglob
+          files=(bundle/*_x64-setup.exe bundle/*_x64_*.msi bundle/*.AppImage)
+          if [ "${#files[@]}" -gt 0 ]; then
+            "$pkg" sign --version "$V" "${files[@]}"
+          fi
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: SoundCloud-Glass-${{ matrix.name }}
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 14
+
+  package-macos:
+    name: ${{ matrix.name }}
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.include_macos }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: macos-arm64, os: macos-15, app: arm64, dmg: aarch64}
+          - {name: macos-intel, os: macos-15-intel, app: x64, dmg: x64}
+    env:
+      CARGO_PROFILE_RELEASE_LTO: 'thin'
+      CARGO_PROFILE_RELEASE_STRIP: debuginfo
+      CARGO_INCREMENTAL: '0'
+      GLASS_UPDATER_PUBKEY: ${{ secrets.GLASS_UPDATER_PUBKEY || secrets.TAURI_UPDATER_PUBKEY }}
+      TAURI_UPDATER_PUBKEY: ${{ secrets.TAURI_UPDATER_PUBKEY || secrets.GLASS_UPDATER_PUBKEY }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.28.0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+
+      - name: Check, test and build UI
+        working-directory: ui
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm check
+          pnpm test
+          pnpm build
+
+      - name: macOS tools
+        run: brew install autoconf automake libtool protobuf
+
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.name }}
+
+      - name: Build native client
+        run: |
+          cargo build --release --locked --bin scd-package --bin soundcloud-desktop
+          mkdir -p bundle
+          V=$(node -e "console.log(require('fs').readFileSync('Cargo.toml','utf8').match(/^version = \"([^\"]+)\"/m)[1])")
+          echo "V=$V" >> "$GITHUB_ENV"
+
       - name: Package macOS (.app tar.gz and DMG)
-        if: runner.os == 'macOS'
         run: |
           pkg=target/release/scd-package
           "$pkg" mac-app --bin target/release/soundcloud-desktop --version "$V" --arch "${{ matrix.app }}" --out "$RUNNER_TEMP/app"
@@ -176,15 +252,13 @@ jobs:
             echo "No updater private key configured; skipping minisign signatures."
             exit 0
           fi
-          pkg=target/release/scd-package
-          if [ "$RUNNER_OS" = "Windows" ]; then pkg=target/release/scd-package.exe; fi
           shopt -s nullglob
-          files=(bundle/*_x64-setup.exe bundle/*_x64_*.msi bundle/*.AppImage bundle/*.app.tar.gz)
+          files=(bundle/*.app.tar.gz)
           if [ "${#files[@]}" -gt 0 ]; then
-            "$pkg" sign --version "$V" "${files[@]}"
+            target/release/scd-package sign --version "$V" "${files[@]}"
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: SoundCloud-Glass-${{ matrix.name }}
           path: bundle/
@@ -197,11 +271,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v6
         with:
           name: linux-x64-bin
           path: target/release
@@ -245,14 +319,14 @@ jobs:
           mkdir -p flatpak-out
           bash .github/scripts/flatpak-repo.sh flatpak-repo flatpak-site
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: SoundCloud-Glass-flatpak
           path: flatpak-out/
           if-no-files-found: error
           retention-days: 14
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: flatpak-site
           path: flatpak-site/
@@ -261,23 +335,23 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    needs: [package, flatpak]
-    if: ${{ startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish_release) }}
+    needs: [package, package-macos, flatpak]
+    if: ${{ !cancelled() && needs.package.result == 'success' && needs.flatpak.result == 'success' && (needs.package-macos.result == 'success' || needs.package-macos.result == 'skipped') && (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v6
         with:
           name: linux-x64-bin
           path: target/release
 
       - name: Download built bundles
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v6
         with:
           pattern: SoundCloud-Glass-*
           merge-multiple: true
@@ -329,7 +403,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v6
         with:
           name: flatpak-site
           path: flatpak-site
