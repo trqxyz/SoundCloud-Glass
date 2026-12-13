@@ -4,10 +4,10 @@ use crate::mirror::mirrored;
 use crate::release::GithubAsset;
 use crate::status::{ManualUpdate, UpdateAsset, UpdaterInfo};
 
-pub const DOWNLOAD_PAGE_URL: &str = "https://getsoundcloud.app/download";
-const FLATPAK_APP_ID: &str = "io.github.zxcloli666.SoundcloudDesktop";
-const FLATPAK_FILE: &str = "soundcloud-desktop.flatpak";
-const AUR_PACKAGE: &str = "soundcloud-bin";
+pub const DOWNLOAD_PAGE_URL: &str = "https://github.com/trqxyz/SoundCloud-Glass/releases/latest";
+const FLATPAK_APP_ID: &str = "io.github.trqxyz.SoundCloudGlass";
+const FLATPAK_FILE: &str = "soundcloud-glass.flatpak";
+const AUR_PACKAGE: &str = "soundcloud-glass-bin";
 
 pub fn build(
     info: &UpdaterInfo,

@@ -6,9 +6,9 @@ use crate::install::{Runner, SystemRunner};
 use crate::kind::InstallKind;
 use crate::mirror::mirrored;
 
-pub const GITHUB_REPO: &str = "zxcloli666/SoundCloud-Desktop";
-pub const GITHUB_REPO_EN: &str = "zxcloli666/SoundCloud-Desktop-EN";
-pub const MIRROR: &str = "https://images.scnative.dev";
+pub const GITHUB_REPO: &str = "trqxyz/SoundCloud-Glass";
+pub const GITHUB_REPO_EN: &str = "";
+pub const MIRROR: &str = "";
 pub const CHECK_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 
 pub struct UpdaterConfig {
@@ -28,10 +28,15 @@ impl UpdaterConfig {
     pub fn system(pubkey: Option<&str>) -> Self {
         let manifest =
             format!("https://github.com/{GITHUB_REPO}/releases/latest/download/latest.json");
+        let mut manifests = vec![manifest.clone()];
+        if !MIRROR.trim().is_empty() {
+            manifests.push(mirrored(MIRROR, &manifest));
+        }
+        let release_en = (!GITHUB_REPO_EN.trim().is_empty()).then(|| release_api(GITHUB_REPO_EN));
         Self {
-            manifests: vec![manifest.clone(), mirrored(MIRROR, &manifest)],
+            manifests,
             release: Some(release_api(GITHUB_REPO)),
-            release_en: Some(release_api(GITHUB_REPO_EN)),
+            release_en,
             mirror: MIRROR.to_owned(),
             pubkey: pubkey
                 .map(str::trim)

@@ -1,0 +1,17 @@
+[Desktop Entry]
+Name=SoundCloud Glass
+Comment=Native SoundCloud desktop client with Vinyl and Cinema Liquid Glass modes
+Comment[ru]=Нативный клиент SoundCloud с режимами Vinyl и Cinema Glass
+Exec=soundcloud-desktop %u
+Icon=io.github.trqxyz.SoundCloudGlass
+Type=Application
+Categories=AudioVideo;Audio;Music;Player;
+MimeType=x-scheme-handler/sc;
+Keywords=soundcloud;music;audio;player;glass;
+StartupWMClass=com.soundcloud.desktop
+Actions=safe-render;
+
+[Desktop Action safe-render]
+Name=Safe render mode
+Name[ru]=Безопасный режим отрисовки
+Exec=soundcloud-desktop --safe-render

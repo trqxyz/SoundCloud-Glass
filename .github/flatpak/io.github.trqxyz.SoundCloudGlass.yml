@@ -1,0 +1,79 @@
+app-id: io.github.trqxyz.SoundCloudGlass
+runtime: org.gnome.Platform
+runtime-version: "48"
+sdk: org.gnome.Sdk
+command: soundcloud-desktop
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=dri
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --own-name=org.mpris.MediaPlayer2.soundcloud_desktop
+  - --talk-name=org.mpris.MediaPlayer2.Player
+  - --filesystem=xdg-run/discord-ipc-0
+  - --filesystem=xdg-run/app/com.discordapp.Discord
+  - --filesystem=xdg-run/app/dev.vencord.Vesktop
+  - --filesystem=xdg-run/snap.discord
+  - --filesystem=/media
+  - --filesystem=/run/media
+  - --filesystem=/mnt
+  - --filesystem=xdg-music
+  - --filesystem=xdg-download
+
+modules:
+  - name: soundcloud-glass
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 soundcloud-desktop /app/bin/soundcloud-desktop
+      - install -Dm644 assets/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/io.github.trqxyz.SoundCloudGlass.png
+      - install -Dm644 assets/icons/128x128.png /app/share/icons/hicolor/128x128/apps/io.github.trqxyz.SoundCloudGlass.png
+      - install -Dm644 assets/icons/64x64.png /app/share/icons/hicolor/64x64/apps/io.github.trqxyz.SoundCloudGlass.png
+      - install -Dm644 assets/icons/32x32.png /app/share/icons/hicolor/32x32/apps/io.github.trqxyz.SoundCloudGlass.png
+      - install -Dm644 .github/flatpak/io.github.trqxyz.SoundCloudGlass.desktop /app/share/applications/io.github.trqxyz.SoundCloudGlass.desktop
+      - |
+        python3 - <<'PY'
+        import datetime, pathlib, re, tomllib
+
+        ver = tomllib.loads(pathlib.Path("Cargo.toml").read_text())["workspace"]["package"]["version"]
+        src = pathlib.Path("installer/linux/com.soundcloud.desktop.metainfo.xml").read_text()
+        xml = src.replace(
+            "<id>com.soundcloud.desktop</id>",
+            "<id>io.github.trqxyz.SoundCloudGlass</id>",
+            1,
+        ).replace(
+            '<launchable type="desktop-id">soundcloud-desktop.desktop</launchable>',
+            '<launchable type="desktop-id">io.github.trqxyz.SoundCloudGlass.desktop</launchable>',
+            1,
+        )
+        xml = re.sub(
+            r"(https://github\.com/trqxyz/SoundCloud-Glass/releases/download/)[^/]+/(screenshot-(?:home|search|library|settings)\.png)",
+            rf"\g<1>{ver}/\2",
+            xml,
+        )
+        if f'version="{ver}"' not in xml:
+            today = datetime.date.today().isoformat()
+            xml = xml.replace("<releases>\n", f'<releases>\n    <release version="{ver}" date="{today}"/>\n', 1)
+        dst = pathlib.Path("/app/share/metainfo/io.github.trqxyz.SoundCloudGlass.metainfo.xml")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(xml)
+        PY
+      - appstreamcli validate --no-net /app/share/metainfo/io.github.trqxyz.SoundCloudGlass.metainfo.xml
+    sources:
+      - type: file
+        path: ../../target/release/soundcloud-desktop
+      - type: file
+        path: ../../Cargo.toml
+      - type: dir
+        path: ../../assets/icons
+        dest: assets/icons
+      - type: dir
+        path: ../../installer/linux
+        dest: installer/linux
+      - type: file
+        path: io.github.trqxyz.SoundCloudGlass.desktop
+        dest: .github/flatpak

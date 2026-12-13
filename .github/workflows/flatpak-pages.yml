@@ -1,0 +1,107 @@
+name: Flatpak Repository (GitHub Pages)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    name: Build & deploy Flatpak repo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      CARGO_PROFILE_RELEASE_LTO: 'thin'
+      CARGO_PROFILE_RELEASE_STRIP: debuginfo
+      CARGO_INCREMENTAL: '0'
+      LIBOPUS_STATIC: '1'
+      GLASS_UPDATER_PUBKEY: ${{ secrets.GLASS_UPDATER_PUBKEY || secrets.TAURI_UPDATER_PUBKEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+
+      - name: Build UI
+        working-directory: ui
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Install build dependencies and Flatpak SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils \
+            libasound2-dev protobuf-compiler cmake clang libclang-dev \
+            pkg-config flatpak flatpak-builder ostree appstream
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.gnome.Platform//48 org.gnome.Sdk//48
+
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: flatpak-linux-x64
+
+      - name: Build native client
+        run: cargo build --release --locked --bin soundcloud-desktop
+
+      - name: Build Flatpak
+        run: |
+          flatpak-builder --user --force-clean --repo=flatpak-repo flatpak-build \
+            .github/flatpak/io.github.trqxyz.SoundCloudGlass.yml
+
+      - name: Import Flatpak GPG key (optional)
+        id: gpg
+        env:
+          FLATPAK_GPG_PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
+        run: |
+          if [ -z "${FLATPAK_GPG_PRIVATE_KEY:-}" ]; then
+            echo "No Flatpak GPG key configured; building unsigned Flatpak repo."
+            echo "fpr=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s\n' "$FLATPAK_GPG_PRIVATE_KEY" | gpg --batch --import
+          fpr="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')"
+          echo "fpr=$fpr" >> "$GITHUB_OUTPUT"
+
+      - name: Export Flatpak repository
+        env:
+          FLATPAK_APP_ID: io.github.trqxyz.SoundCloudGlass
+          FLATPAK_BUNDLE: flatpak-out/soundcloud-glass.flatpak
+          FLATPAK_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          GPG_FPR: ${{ steps.gpg.outputs.fpr }}
+        run: |
+          mkdir -p flatpak-out
+          bash .github/scripts/flatpak-repo.sh flatpak-repo flatpak-site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: flatpak-site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

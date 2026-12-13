@@ -29,6 +29,7 @@ pub struct ManifestOptions<'a> {
     pub repo: &'a str,
     pub mirror: &'a str,
     pub pubkey: Option<&'a str>,
+    pub allow_unsigned: bool,
 }
 
 impl<'a> ManifestOptions<'a> {
@@ -40,6 +41,7 @@ impl<'a> ManifestOptions<'a> {
             repo: GITHUB_REPO,
             mirror: MIRROR_BASE,
             pubkey: None,
+            allow_unsigned: false,
         }
     }
 }
@@ -112,16 +114,20 @@ pub fn write_manifest(opts: &ManifestOptions<'_>) -> Result<Option<PathBuf>, Str
             continue;
         };
         let sig_path = PathBuf::from(format!("{}.sig", path.display()));
-        if !sig_path.is_file() {
+        let signature = if sig_path.is_file() {
+            let sig = fs::read_to_string(&sig_path)
+                .map_err(|e| format!("read {}: {e}", sig_path.display()))?
+                .trim()
+                .to_owned();
+            if let Some(pubkey) = opts.pubkey {
+                verify_file(&path, &sig, pubkey, clean_version)?;
+            }
+            sig
+        } else if opts.allow_unsigned {
+            String::new()
+        } else {
             continue;
-        }
-        let signature = fs::read_to_string(&sig_path)
-            .map_err(|e| format!("read {}: {e}", sig_path.display()))?
-            .trim()
-            .to_owned();
-        if let Some(pubkey) = opts.pubkey {
-            verify_file(&path, &signature, pubkey, clean_version)?;
-        }
+        };
         let origin_url = format!("{tag_base}/{}", encode_url_segment(file_name));
         let url = if opts.mirror.trim().is_empty() {
             origin_url
@@ -211,13 +217,8 @@ mod tests {
             "darwin-x86_64-app",
         ] {
             let entry = parsed.platforms.get(key).expect(key);
-            let encoded = entry
-                .url
-                .strip_prefix("https://images.scnative.dev/x-target/")
-                .unwrap();
-            let decoded = String::from_utf8(STANDARD.decode(encoded).unwrap()).unwrap();
-            assert!(decoded.starts_with(
-                "https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/9.2.0/"
+            assert!(entry.url.starts_with(
+                "https://github.com/trqxyz/SoundCloud-Glass/releases/download/9.2.0/"
             ));
         }
     }

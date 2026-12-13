@@ -67,7 +67,7 @@ fn usage() -> String {
        metainfo       --version <ver> --out <path> [--tag <tag>] [--app-id <id>] [--desktop-id <id>]\n  \
        sign           --version <ver> <file>...\n  \
        verify         --pubkey <b64> --version <ver> --file <path> --sig <path>\n  \
-       manifest       --dir <dir> --version <ver> [--tag <tag>] [--repo <owner/repo>] [--mirror <url>] [--pubkey <b64>]"
+       manifest       --dir <dir> --version <ver> [--tag <tag>] [--repo <owner/repo>] [--mirror <url>] [--pubkey <b64>] [--allow-unsigned]"
         .to_owned()
 }
 
@@ -246,6 +246,7 @@ fn cmd_manifest(args: &[String]) -> Result<(), String> {
     opts.pubkey = opt(args, "--pubkey")
         .or(env_pubkey.as_deref())
         .filter(|s| !s.trim().is_empty());
+    opts.allow_unsigned = has_flag(args, "--allow-unsigned");
     match write_manifest(&opts)? {
         Some(path) => println!("manifest={}", path.display()),
         None => println!("manifest=skipped"),

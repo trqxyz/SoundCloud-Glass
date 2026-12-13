@@ -21,17 +21,17 @@ use std::time::Duration;
 use sha2::{Digest, Sha256};
 
 pub const APP_NAME: &str = "soundcloud-desktop";
-pub const DISPLAY_NAME: &str = "SoundCloud Desktop";
+pub const DISPLAY_NAME: &str = "SoundCloud Glass";
 pub const BUNDLE_ID: &str = "com.soundcloud.desktop";
-pub const FLATPAK_APP_ID: &str = "io.github.zxcloli666.SoundcloudDesktop";
+pub const FLATPAK_APP_ID: &str = "io.github.trqxyz.SoundCloudGlass";
 pub const MANUFACTURER: &str = "soundcloud";
-pub const MAINTAINER: &str = "zxcloli666";
-pub const HOMEPAGE: &str = "https://getsoundcloud.app";
+pub const MAINTAINER: &str = "trqxyz";
+pub const HOMEPAGE: &str = "https://github.com/trqxyz/SoundCloud-Glass";
 pub const LICENSE: &str = "MIT";
-pub const SUMMARY: &str = "Fast native desktop client for SoundCloud";
-pub const DESCRIPTION: &str = "SoundCloud Desktop is a native music player for SoundCloud with synchronized library browsing, custom themes, audio controls, and desktop integrations.";
-pub const GITHUB_REPO: &str = "zxcloli666/SoundCloud-Desktop";
-pub const MIRROR_BASE: &str = "https://images.scnative.dev";
+pub const SUMMARY: &str = "Native SoundCloud desktop client with Vinyl and Cinema Liquid Glass modes";
+pub const DESCRIPTION: &str = "SoundCloud Glass is a native music player for SoundCloud with Vinyl and Cinema Liquid Glass modes, synchronized library browsing, custom themes, audio controls, and desktop integrations.";
+pub const GITHUB_REPO: &str = "trqxyz/SoundCloud-Glass";
+pub const MIRROR_BASE: &str = "";
 
 pub fn repo_root() -> PathBuf {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));

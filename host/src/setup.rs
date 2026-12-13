@@ -133,7 +133,9 @@ impl Setup {
             },
             themes: ThemesConfig::system(),
             tray: TrayConfig::system().with_data_dir(app_data.clone()),
-            updater: UpdaterConfig::disabled(),
+            updater: UpdaterConfig::system(
+                option_env!("GLASS_UPDATER_PUBKEY").or(option_env!("TAURI_UPDATER_PUBKEY")),
+            ),
             wallpaper: WallpaperConfig::system(),
             voice: VoiceSetup::system(),
             health: true,

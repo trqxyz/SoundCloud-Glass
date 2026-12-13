@@ -1,8 +1,28 @@
-name: Build SoundCloud Glass
+name: Build & Release SoundCloud Glass
+
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish GitHub Release and Flatpak repo
+        type: boolean
+        default: false
+      prerelease:
+        description: Mark release as pre-release
+        type: boolean
+        default: false
+      include_macos:
+        description: Include macOS builds (Apple Silicon & Intel)
+        type: boolean
+        default: true
   push:
-    tags: ['glass-v*']
+    tags:
+      - 'v*'
+      - 'glass-v*'
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 permissions:
   contents: read
@@ -16,86 +36,310 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: linux-x64, os: ubuntu-22.04, deb: amd64, rpm: x86_64}
-          - {name: linux-arm64, os: ubuntu-24.04-arm, deb: arm64, rpm: aarch64}
+          - {name: linux-x64, os: ubuntu-22.04, deb: amd64, rpm: x86_64, arch: x86_64}
+          - {name: linux-arm64, os: ubuntu-24.04-arm, deb: arm64, rpm: aarch64, arch: aarch64}
           - {name: windows-x64, os: windows-latest}
           - {name: macos-arm64, os: macos-15, app: arm64, dmg: aarch64}
           - {name: macos-intel, os: macos-15-intel, app: x64, dmg: x64}
+    if: ${{ !startsWith(matrix.name, 'macos-') || github.event_name != 'workflow_dispatch' || inputs.include_macos }}
     env:
-      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_LTO: 'thin'
       CARGO_PROFILE_RELEASE_STRIP: debuginfo
       CARGO_INCREMENTAL: '0'
+      GLASS_UPDATER_PUBKEY: ${{ secrets.GLASS_UPDATER_PUBKEY || secrets.TAURI_UPDATER_PUBKEY }}
+      TAURI_UPDATER_PUBKEY: ${{ secrets.TAURI_UPDATER_PUBKEY || secrets.GLASS_UPDATER_PUBKEY }}
     defaults:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v5
+
+      - uses: pnpm/action-setup@v4
         with:
           version: 10.28.0
-      - uses: actions/setup-node@v6
+
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
           cache-dependency-path: ui/pnpm-lock.yaml
-      - name: Build and test UI
+
+      - name: Check, test and build UI
         working-directory: ui
         run: |
           pnpm install --frozen-lockfile
+          pnpm check
           pnpm test
           pnpm build
+
       - name: Linux libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils libasound2-dev protobuf-compiler cmake clang libclang-dev pkg-config
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils \
+            libasound2-dev protobuf-compiler cmake clang libclang-dev \
+            pkg-config zstd desktop-file-utils
           echo LIBOPUS_STATIC=1 >> "$GITHUB_ENV"
+
       - name: Windows tools
         if: runner.os == 'Windows'
         shell: pwsh
-        run: choco install protoc nasm -y --no-progress
+        run: |
+          choco install protoc nasm -y --no-progress
+          python -m pip install --quiet pefile
+
       - name: macOS tools
         if: runner.os == 'macOS'
         run: brew install autoconf automake libtool protobuf
+
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.name }}
+
+      - uses: actions/cache@v4
+        with:
+          path: target/scd-package-cache
+          key: scd-pkg-tools-${{ matrix.name }}-v1
+
       - name: Build native client
         run: |
-          rustup toolchain install
           cargo build --release --locked --bin scd-package --bin soundcloud-desktop
           mkdir -p bundle
-          node -e "const v=require('fs').readFileSync('Cargo.toml','utf8').match(/^version = \"([^\"]+)\"/m)[1];console.log('V='+v)" >> "$GITHUB_ENV"
-      - name: DEB, RPM, tar and AppImage
+          V=$(node -e "console.log(require('fs').readFileSync('Cargo.toml','utf8').match(/^version = \"([^\"]+)\"/m)[1])")
+          echo "V=$V" >> "$GITHUB_ENV"
+          if [[ "${GITHUB_REF:-}" == refs/tags/* ]]; then
+            echo "TAG=${GITHUB_REF#refs/tags/}" >> "$GITHUB_ENV"
+          else
+            echo "TAG=glass-v$V" >> "$GITHUB_ENV"
+          fi
+
+      - name: Package Linux (DEB, RPM, AppImage, Arch, tar.gz)
         if: runner.os == 'Linux'
         run: |
           pkg=target/release/scd-package
           bin=target/release/soundcloud-desktop
-          tar -C target/release -czf "bundle/${{ matrix.name }}.tar.gz" soundcloud-desktop
-          "$pkg" linux-deb --bin "$bin" --version "$V" --arch "${{ matrix.deb }}" --out bundle
-          "$pkg" linux-rpm --bin "$bin" --version "$V" --arch "${{ matrix.rpm }}" --out bundle
-          "$pkg" linux-appimage --bin "$bin" --version "$V" --arch "${{ matrix.deb }}" --out "$PWD/bundle"
-      - name: Portable EXE, setup and MSI
+          "$pkg" linux-deb --bin "$bin" --version "$V" --arch "${{ matrix.deb }}" --tag "$TAG" --out bundle
+          "$pkg" linux-rpm --bin "$bin" --version "$V" --arch "${{ matrix.rpm }}" --tag "$TAG" --out bundle
+          "$pkg" linux-appimage --bin "$bin" --version "$V" --arch "${{ matrix.deb }}" --tag "$TAG" --out "$PWD/bundle"
+          bash .github/scripts/package-arch.sh "$bin" "$V" "${{ matrix.arch }}" bundle "$TAG"
+          bash .github/scripts/package-linux-tar.sh "$bin" "$V" "${{ matrix.name }}" bundle
+
+      - name: Upload Linux x64 binary for Flatpak
+        if: matrix.name == 'linux-x64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64-bin
+          path: |
+            target/release/soundcloud-desktop
+            target/release/scd-package
+          retention-days: 1
+
+      - name: Package Windows (Setup EXE, MSI, Portable EXE & ZIP)
         if: runner.os == 'Windows'
         run: |
           cargo build --release --locked --bin soundcloud-uninstall
           pkg=target/release/scd-package.exe
           bin=target/release/soundcloud-desktop.exe
+          uninst=target/release/soundcloud-uninstall.exe
+          python .github/scripts/crt-imports.py "$bin" "$uninst"
           cp "$bin" bundle/soundcloud-desktop-portable.exe
-          "$pkg" windows-setup --app-exe "$bin" --uninstall-exe target/release/soundcloud-uninstall.exe --version "$V" --out bundle
+          "$pkg" windows-setup --app-exe "$bin" --uninstall-exe "$uninst" --version "$V" --out bundle
+          python .github/scripts/crt-imports.py bundle/soundcloud-desktop_x64-setup.exe
           "$pkg" webview2 --out "$RUNNER_TEMP/MicrosoftEdgeWebview2Setup.exe"
           "$pkg" windows-msi --app-exe "$bin" --version "$V" --webview2-bootstrapper "$RUNNER_TEMP/MicrosoftEdgeWebview2Setup.exe" --out "$RUNNER_TEMP/msi"
           cp "$RUNNER_TEMP"/msi/*.msi bundle/
-      - name: macOS application and disk image
+          mkdir -p "$RUNNER_TEMP/portable"
+          cp "$bin" "$RUNNER_TEMP/portable/soundcloud-desktop.exe"
+          cp LICENSE "$RUNNER_TEMP/portable/LICENSE"
+          pwsh -NoProfile -Command "Compress-Archive -Path '$env:RUNNER_TEMP\\portable\\*' -DestinationPath 'bundle\\SoundCloud-Glass-x64-portable.zip' -Force"
+
+      - name: Package macOS (.app tar.gz and DMG)
         if: runner.os == 'macOS'
         run: |
           pkg=target/release/scd-package
           "$pkg" mac-app --bin target/release/soundcloud-desktop --version "$V" --arch "${{ matrix.app }}" --out "$RUNNER_TEMP/app"
           cp "$RUNNER_TEMP"/app/*.tar.gz bundle/
           "$pkg" mac-dmg --app "$RUNNER_TEMP/app/soundcloud-desktop.app" --version "$V" --arch "${{ matrix.dmg }}" --out "$PWD/bundle"
-      - uses: actions/upload-artifact@v6
-        if: success() || failure()
+
+      - name: Sign updatable packages (optional)
+        env:
+          TAURI_UPDATER_PRIVATE_KEY: ${{ secrets.TAURI_UPDATER_PRIVATE_KEY || secrets.GLASS_UPDATER_PRIVATE_KEY }}
+          TAURI_UPDATER_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_UPDATER_PRIVATE_KEY_PASSWORD || secrets.GLASS_UPDATER_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -z "${TAURI_UPDATER_PRIVATE_KEY:-}" ]; then
+            echo "No updater private key configured; skipping minisign signatures."
+            exit 0
+          fi
+          pkg=target/release/scd-package
+          if [ "$RUNNER_OS" = "Windows" ]; then pkg=target/release/scd-package.exe; fi
+          shopt -s nullglob
+          files=(bundle/*_x64-setup.exe bundle/*_x64_*.msi bundle/*.AppImage bundle/*.app.tar.gz)
+          if [ "${#files[@]}" -gt 0 ]; then
+            "$pkg" sign --version "$V" "${files[@]}"
+          fi
+
+      - uses: actions/upload-artifact@v4
         with:
           name: SoundCloud-Glass-${{ matrix.name }}
           path: bundle/
           if-no-files-found: error
+          retention-days: 14
+
+  flatpak:
+    name: linux-flatpak
+    needs: [package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-x64-bin
+          path: target/release
+
+      - name: Mark binaries executable
+        run: chmod +x target/release/soundcloud-desktop target/release/scd-package
+
+      - name: Install Flatpak builder and GNOME 48 runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder ostree appstream
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.gnome.Platform//48 org.gnome.Sdk//48
+
+      - name: Build Flatpak
+        run: |
+          flatpak-builder --user --force-clean --repo=flatpak-repo flatpak-build \
+            .github/flatpak/io.github.trqxyz.SoundCloudGlass.yml
+
+      - name: Import Flatpak GPG key (optional)
+        id: gpg
+        env:
+          FLATPAK_GPG_PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
+        run: |
+          if [ -z "${FLATPAK_GPG_PRIVATE_KEY:-}" ]; then
+            echo "No Flatpak GPG key configured; building unsigned Flatpak repo."
+            echo "fpr=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s\n' "$FLATPAK_GPG_PRIVATE_KEY" | gpg --batch --import
+          fpr="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')"
+          echo "fpr=$fpr" >> "$GITHUB_OUTPUT"
+
+      - name: Export Flatpak bundle and OSTree repository
+        env:
+          FLATPAK_APP_ID: io.github.trqxyz.SoundCloudGlass
+          FLATPAK_BUNDLE: flatpak-out/soundcloud-glass.flatpak
+          FLATPAK_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          GPG_FPR: ${{ steps.gpg.outputs.fpr }}
+        run: |
+          mkdir -p flatpak-out
+          bash .github/scripts/flatpak-repo.sh flatpak-repo flatpak-site
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoundCloud-Glass-flatpak
+          path: flatpak-out/
+          if-no-files-found: error
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak-site
+          path: flatpak-site/
+          if-no-files-found: error
           retention-days: 7
+
+  release:
+    name: Publish GitHub Release
+    needs: [package, flatpak]
+    if: ${{ startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish_release) }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-x64-bin
+          path: target/release
+
+      - name: Download built bundles
+        uses: actions/download-artifact@v4
+        with:
+          pattern: SoundCloud-Glass-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Generate latest.json updater manifest & SHA256SUMS
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TAURI_UPDATER_PUBKEY: ${{ secrets.TAURI_UPDATER_PUBKEY || secrets.GLASS_UPDATER_PUBKEY }}
+        run: |
+          chmod +x target/release/scd-package
+          V=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')
+          if [[ "${GITHUB_REF:-}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="glass-v$V"
+          fi
+          echo "V=$V" >> "$GITHUB_ENV"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          target/release/scd-package manifest \
+            --dir release-assets \
+            --version "$V" \
+            --tag "$TAG" \
+            --repo "${{ github.repository }}" \
+            --allow-unsigned
+          (cd release-assets && sha256sum * > "$RUNNER_TEMP/SHA256SUMS.txt")
+          mv "$RUNNER_TEMP/SHA256SUMS.txt" release-assets/SHA256SUMS.txt
+          ls -lh release-assets
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: SoundCloud Glass ${{ env.V }}
+          generate_release_notes: true
+          prerelease: ${{ inputs.prerelease || contains(env.TAG, 'alpha') || contains(env.TAG, 'beta') || contains(env.TAG, 'rc') }}
+          files: release-assets/*
+
+  deploy-flatpak-pages:
+    name: Publish Flatpak repository (GitHub Pages)
+    needs: [flatpak, release]
+    if: ${{ startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish_release) }}
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: flatpak-site
+          path: flatpak-site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: flatpak-site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

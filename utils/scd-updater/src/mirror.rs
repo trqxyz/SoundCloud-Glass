@@ -13,9 +13,13 @@ pub fn origin_of(url: &str) -> Option<String> {
 }
 
 pub fn mirrored(base: &str, url: &str) -> String {
+    let trimmed = base.trim();
+    if trimmed.is_empty() {
+        return url.to_owned();
+    }
     format!(
         "{}{MIRROR_PREFIX}{}",
-        base.trim_end_matches('/'),
+        trimmed.trim_end_matches('/'),
         STANDARD.encode(url)
     )
 }

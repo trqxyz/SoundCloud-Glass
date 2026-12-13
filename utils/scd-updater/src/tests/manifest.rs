@@ -5,7 +5,7 @@ use crate::kind::InstallKind;
 use crate::manifest::{Manifest, newer, parse_version, targets};
 use crate::mirror::{mirrored, origin_of};
 
-const DOWNLOAD: &str = "https://github.com/zxcloli666/SoundCloud-Desktop/releases/latest/download";
+const DOWNLOAD: &str = "https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download";
 
 const FILES: [(&str, &[&str]); 6] = [
     (
@@ -150,13 +150,16 @@ fn only_a_strictly_newer_version_is_an_update() {
 fn both_manifest_endpoints_in_the_old_order() {
     let config = UpdaterConfig::system(Some("key"));
     let github = format!("{DOWNLOAD}/latest.json");
-    assert_eq!(config.manifests.len(), 2);
     assert_eq!(config.manifests[0], github);
-    assert!(config.manifests[1].starts_with("https://images.scnative.dev/x-target/"));
-    assert_eq!(
-        origin_of(&config.manifests[1]).as_deref(),
-        Some(github.as_str())
-    );
+    if !MIRROR.is_empty() {
+        assert_eq!(config.manifests.len(), 2);
+        assert_eq!(
+            origin_of(&config.manifests[1]).as_deref(),
+            Some(github.as_str())
+        );
+    } else {
+        assert_eq!(config.manifests.len(), 1);
+    }
     assert_eq!(config.pubkey.as_deref(), Some("key"));
     assert!(UpdaterConfig::system(Some("  ")).pubkey.is_none());
     assert!(UpdaterConfig::disabled().manifests.is_empty());

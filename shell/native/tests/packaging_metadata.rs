@@ -70,14 +70,11 @@ fn linux_linker_flag_appstream_metainfo_and_aur_script_match_contract() {
 
 #[test]
 fn flatpak_manifest_runtime_finish_args_desktop_entry_and_repo_match_contract() {
-    let manifest = read(".github/flatpak/io.github.zxcloli666.SoundcloudDesktop.yml");
+    let manifest = read(".github/flatpak/io.github.trqxyz.SoundCloudGlass.yml");
     for required in [
-        "app-id: io.github.zxcloli666.SoundcloudDesktop",
+        "app-id: io.github.trqxyz.SoundCloudGlass",
         "runtime: org.gnome.Platform",
-        "org.freedesktop.Sdk.Extension.rust-stable",
-        "cargo-sources.json",
-        "node-sources.json",
-        "/app/share/applications/io.github.zxcloli666.SoundcloudDesktop.desktop",
+        "/app/share/applications/io.github.trqxyz.SoundCloudGlass.desktop",
     ] {
         assert!(manifest.contains(required), "manifest missing: {required}");
     }
@@ -109,7 +106,7 @@ fn flatpak_manifest_runtime_finish_args_desktop_entry_and_repo_match_contract() 
         );
     }
 
-    let desktop = read(".github/flatpak/io.github.zxcloli666.SoundcloudDesktop.desktop");
+    let desktop = read(".github/flatpak/io.github.trqxyz.SoundCloudGlass.desktop");
     assert!(desktop.contains("Exec=soundcloud-desktop %u"));
     assert!(desktop.contains("MimeType=x-scheme-handler/sc;"));
     assert!(desktop.contains("Actions=safe-render;"));
@@ -120,8 +117,8 @@ fn flatpak_manifest_runtime_finish_args_desktop_entry_and_repo_match_contract() 
     assert!(repo_script.contains("flatpak build-update-repo"));
     assert!(repo_script.contains("--gpg-sign="));
     assert!(repo_script.contains("flatpak build-bundle"));
-    assert!(repo_script.contains("soundcloud-desktop.flatpakrepo"));
-    assert!(repo_script.contains("soundcloud-desktop.flatpakref"));
+    assert!(repo_script.contains("soundcloud-glass.flatpakrepo"));
+    assert!(repo_script.contains("soundcloud-glass.flatpakref"));
 
     let pages = read(".github/workflows/flatpak-pages.yml");
     assert!(pages.contains("actions/deploy-pages"));
@@ -131,7 +128,7 @@ fn flatpak_manifest_runtime_finish_args_desktop_entry_and_repo_match_contract() 
 #[test]
 fn flatpak_desktop_entry_passes_desktop_file_validate_when_available() {
     let desktop =
-        repo_root().join(".github/flatpak/io.github.zxcloli666.SoundcloudDesktop.desktop");
+        repo_root().join(".github/flatpak/io.github.trqxyz.SoundCloudGlass.desktop");
     let output = match std::process::Command::new("desktop-file-validate")
         .arg(&desktop)
         .output()

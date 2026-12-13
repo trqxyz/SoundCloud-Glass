@@ -69,7 +69,7 @@ pub fn screenshot_paths() -> Vec<PathBuf> {
 }
 
 fn rewrite_screenshot_tag(template: &str, tag: &str) -> String {
-    let prefix = "https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/";
+    let prefix = "https://github.com/trqxyz/SoundCloud-Glass/releases/download/";
     let mut out = String::with_capacity(template.len() + 32);
     let mut rest = template;
     while let Some(pos) = rest.find(prefix) {
@@ -122,16 +122,16 @@ mod tests {
             "9.2.0",
             None,
             Some(FLATPAK_APP_ID),
-            Some("io.github.zxcloli666.SoundcloudDesktop.desktop"),
+            Some("io.github.trqxyz.SoundCloudGlass.desktop"),
         )
         .unwrap();
         assert!(rendered.contains(&format!("<id>{FLATPAK_APP_ID}</id>")));
         assert!(rendered.contains(
-            "<launchable type=\"desktop-id\">io.github.zxcloli666.SoundcloudDesktop.desktop</launchable>"
+            "<launchable type=\"desktop-id\">io.github.trqxyz.SoundCloudGlass.desktop</launchable>"
         ));
         for shot in SCREENSHOT_NAMES {
             let expected = format!(
-                "https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/9.2.0/{shot}"
+                "https://github.com/trqxyz/SoundCloud-Glass/releases/download/9.2.0/{shot}"
             );
             assert!(rendered.contains(&expected), "missing {expected}");
         }

@@ -4,26 +4,26 @@
   <metadata_license>FSFAP</metadata_license>
   <project_license>MIT</project_license>
 
-  <name>SoundCloud Desktop</name>
-  <summary>Fast native desktop client for SoundCloud</summary>
-  <summary xml:lang="ru">Быстрый нативный клиент SoundCloud для компьютера</summary>
+  <name>SoundCloud Glass</name>
+  <summary>Native SoundCloud desktop client with Vinyl and Cinema Liquid Glass modes</summary>
+  <summary xml:lang="ru">Нативный клиент SoundCloud с режимами Vinyl и Cinema Glass</summary>
 
-  <developer id="app.getsoundcloud">
-    <name>SoundCloud Desktop</name>
+  <developer id="io.github.trqxyz">
+    <name>trqxyz</name>
   </developer>
 
   <description>
-    <p>SoundCloud Desktop is a native music player for SoundCloud with synchronized library browsing, custom themes, audio controls, and desktop integrations.</p>
-    <p xml:lang="ru">SoundCloud Desktop — нативный музыкальный плеер для SoundCloud с библиотекой, темами оформления, гибким управлением звуком и системными интеграциями.</p>
+    <p>SoundCloud Glass is a native music player for SoundCloud with Vinyl and Cinema Liquid Glass modes, synchronized library browsing, custom themes, audio controls, and desktop integrations.</p>
+    <p xml:lang="ru">SoundCloud Glass — нативный музыкальный плеер для SoundCloud с режимами Vinyl и Cinema Glass, библиотекой, темами оформления, гибким управлением звуком и системными интеграциями.</p>
     <ul>
+      <li>Vinyl Glass and Cinema Glass home layouts with interactive waveform playback</li>
+      <li xml:lang="ru">Режимы Vinyl Glass и Cinema Glass с интерактивной волной воспроизведения</li>
       <li>Full playback queue, equalizer, speed, pitch, crossfade, and sleep timer</li>
       <li xml:lang="ru">Очередь воспроизведения, эквалайзер, скорость, высота тона, кроссфейд и таймер сна</li>
       <li>Global media keys, system tray controls, Discord Rich Presence, and OBS overlay</li>
       <li xml:lang="ru">Глобальные клавиши, трей, Discord Rich Presence и оверлей для OBS</li>
       <li>Custom themes, wallpapers, CSS styling, and sc:// deep links</li>
       <li xml:lang="ru">Темы, обои, пользовательский CSS и поддержка ссылок sc://</li>
-      <li>Built-in chat, voice assistant, and collaborative listening rooms</li>
-      <li xml:lang="ru">Встроенный чат, голосовой ассистент и совместное прослушивание</li>
     </ul>
   </description>
 
@@ -47,12 +47,13 @@
     <keyword>audio</keyword>
     <keyword>player</keyword>
     <keyword>streaming</keyword>
+    <keyword>glass</keyword>
   </keywords>
 
-  <url type="homepage">https://getsoundcloud.app</url>
-  <url type="help">https://docs.getsoundcloud.app</url>
-  <url type="bugtracker">https://github.com/zxcloli666/SoundCloud-Desktop/issues</url>
-  <url type="vcs-browser">https://github.com/zxcloli666/SoundCloud-Desktop</url>
+  <url type="homepage">https://github.com/trqxyz/SoundCloud-Glass</url>
+  <url type="help">https://github.com/trqxyz/SoundCloud-Glass/issues</url>
+  <url type="bugtracker">https://github.com/trqxyz/SoundCloud-Glass/issues</url>
+  <url type="vcs-browser">https://github.com/trqxyz/SoundCloud-Glass</url>
 
   <branding>
     <color type="primary" scheme_preference="light">#ffb88c</color>
@@ -61,20 +62,20 @@
 
   <screenshots>
     <screenshot type="default">
-      <caption>Home deck with playback waveform, queue, and wave controls</caption>
-      <image type="source" width="1280" height="800">https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/9.1.0/screenshot-home.png</image>
+      <caption>Vinyl Glass home screen with rotating record, waveform, and queue</caption>
+      <image type="source" width="1280" height="800">https://github.com/trqxyz/SoundCloud-Glass/releases/download/9.1.0/screenshot-home.png</image>
     </screenshot>
     <screenshot>
-      <caption>Search across tracks, lyrics, playlists, and artists</caption>
-      <image type="source" width="1280" height="800">https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/9.1.0/screenshot-search.png</image>
+      <caption>Cinema Glass full-bleed artwork mode</caption>
+      <image type="source" width="1280" height="800">https://github.com/trqxyz/SoundCloud-Glass/releases/download/9.1.0/screenshot-search.png</image>
     </screenshot>
     <screenshot>
-      <caption>Personal library with SoundPrint taste breakdown and new releases</caption>
-      <image type="source" width="1280" height="800">https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/9.1.0/screenshot-library.png</image>
+      <caption>Library and playlists</caption>
+      <image type="source" width="1280" height="800">https://github.com/trqxyz/SoundCloud-Glass/releases/download/9.1.0/screenshot-library.png</image>
     </screenshot>
     <screenshot>
-      <caption>Appearance settings with themes, wallpapers, and custom CSS</caption>
-      <image type="source" width="1280" height="800">https://github.com/zxcloli666/SoundCloud-Desktop/releases/download/9.1.0/screenshot-settings.png</image>
+      <caption>Appearance settings with Vinyl and Cinema Glass modes</caption>
+      <image type="source" width="1280" height="800">https://github.com/trqxyz/SoundCloud-Glass/releases/download/9.1.0/screenshot-settings.png</image>
     </screenshot>
   </screenshots>
 
