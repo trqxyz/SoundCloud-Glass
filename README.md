@@ -13,12 +13,23 @@
 ### Arch Linux, CachyOS и EndeavourOS
 
 ```sh
+curl -fsSL https://raw.githubusercontent.com/trqxyz/SoundCloud-Glass/main/arch.sh | bash
+```
+
+[Скрипт установки](arch.sh) определяет архитектуру (x86_64 или aarch64), скачивает пакет из последнего выпуска, проверяет ключ и подпись через `gpgv`, затем вызывает `sudo pacman -U` для проверенного файла. Системная связка ключей и настройки pacman остаются прежними. Нужны curl, gnupg и sudo.
+
+Для запуска откройте **SoundCloud Glass** или выполните `soundcloud-desktop`. Для обновления повторите установку. Для удаления выполните `sudo pacman -R soundcloud-glass`. Пакет может заменить конфликтующий исходный клиент. Проверьте список изменений перед подтверждением.
+
+<details>
+<summary>Установка напрямую через pacman для систем с доверенным ключом проекта</summary>
+
+Если администратор уже добавил ключ проекта в доверенные ключи pacman, доступна прямая установка по URL. На чистой системе используйте скрипт выше. Прямой URL не добавляет репозиторий для автоматических обновлений.
+
+```sh
 sudo pacman -U "https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-liquid-$(uname -m).pkg.tar.zst"
 ```
 
-Поддерживаются x86_64 и aarch64. Для запуска откройте **SoundCloud Glass** в меню приложений или выполните `soundcloud-desktop`. Для обновления повторите команду установки. Для удаления выполните `sudo pacman -R soundcloud-glass`.
-
-Пакет называется `soundcloud-glass` и может заменить конфликтующий пакет исходного клиента. Проверьте список изменений перед подтверждением. При установке по URL отдельный репозиторий pacman не добавляется.
+</details>
 
 ### Flatpak для Linux x86_64
 
@@ -34,7 +45,7 @@ Flatpak предложит добавить подписанный репози�
 | Обновить | `flatpak update --user io.github.trqxyz.SoundCloudGlass` |
 | Удалить | `flatpak uninstall --user io.github.trqxyz.SoundCloudGlass` |
 
-Отпечаток ключа Flatpak — `3B21 3F0C 640A 02C5 B627 C434 CF55 2A4B 893B E617`.
+Отпечаток [ключа Arch и Flatpak](installer/glass/release.gpg) — `3B21 3F0C 640A 02C5 B627 C434 CF55 2A4B 893B E617`.
 
 ## Другие варианты установки
 
