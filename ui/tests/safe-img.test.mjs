@@ -201,7 +201,7 @@ test('no raw img tags remain outside ui/src/chat and SafeImg', () => {
   const files = collectSourceFiles(srcRoot);
   const offenders = [];
   for (const file of files) {
-    const rel = relative(srcRoot, file);
+    const rel = relative(srcRoot, file).replaceAll('\\', '/');
     if (rel.startsWith('chat/') || rel === 'ui/SafeImg.tsx') continue;
     const text = readFileSync(file, 'utf8');
     if (/<img\b/.test(text)) offenders.push(rel);
