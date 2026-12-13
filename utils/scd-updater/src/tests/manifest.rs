@@ -55,7 +55,7 @@ fn released() -> String {
 
 fn picked(manifest: &Manifest, os: &str, arch: &str, kind: InstallKind) -> Option<String> {
     let platform = manifest.pick(&targets(os, arch, kind))?;
-    let origin = origin_of(&platform.url)?;
+    let origin = origin_of(&platform.url).unwrap_or_else(|| platform.url.clone());
     assert_eq!(
         platform.signature,
         format!("sig-{}", origin.rsplit('/').next()?)

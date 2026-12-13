@@ -138,8 +138,9 @@ async fn install_downloads_verifies_swaps_and_relaunches() {
     assert_eq!(bytes, ARTIFACT);
     assert!(harness.parts().is_empty());
     assert_eq!(harness.server.hits("/files/app.tar.gz"), 1);
-    let mirror = mirrored("", &harness.server.url("/files/app.tar.gz"));
-    assert_eq!(harness.server.hits(&mirror), 1);
+    let mirror_url = mirrored("http://h", &harness.server.url("/files/app.tar.gz"));
+    let mirror = mirror_url.strip_prefix("http://h").unwrap();
+    assert_eq!(harness.server.hits(mirror), 1);
     harness.handle.relaunch().unwrap();
     let launched = harness.runner.launched.lock().unwrap().clone();
     assert_eq!(
