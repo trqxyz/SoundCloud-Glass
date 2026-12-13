@@ -123,25 +123,10 @@
   animation-delay: calc(var(--i, 0) * 22ms);
 }
 
-.ui-seek__playhead {
-  position: absolute;
-  top: -2px;
-  bottom: -1px;
-  width: 1.5px;
-  border-radius: 2px;
-  background: rgb(var(--ink) / 0.94);
-  box-shadow: 0 0 6px var(--color-accent-glow);
-  pointer-events: none;
-}
-
-html[data-perf="light"] .ui-seek__playhead {
-  box-shadow: none;
-}
-
 .ui-seek__needle {
   position: absolute;
-  top: -3px;
-  bottom: -1px;
+  top: 0;
+  bottom: 0;
   width: 1px;
   background: var(--color-accent);
   pointer-events: none;

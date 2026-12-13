@@ -39,7 +39,6 @@ export function useSeekController({
     root: null as HTMLDivElement | null,
     track: null as HTMLDivElement | null,
     bars: null as HTMLDivElement | null,
-    playhead: null as HTMLDivElement | null,
     fill: null as HTMLDivElement | null,
     cur: null as HTMLSpanElement | null,
     dur: null as HTMLButtonElement | null,
@@ -89,7 +88,6 @@ export function useSeekController({
           rootEl: r.root,
           trackEl: r.track,
           barsEl: r.bars,
-          playheadEl: r.playhead,
           fillEl: r.fill,
           curEl: r.cur,
           durEl: r.dur,
@@ -123,7 +121,6 @@ export function useSeekController({
       stateRef.current.deckDuration = deck?.duration ?? null;
       const busy = Boolean(deck?.loading);
       refs.current.bars?.classList.toggle('is-loading', busy);
-      if (refs.current.playhead) refs.current.playhead.hidden = busy;
       paint(Date.now());
     };
     syncClock();

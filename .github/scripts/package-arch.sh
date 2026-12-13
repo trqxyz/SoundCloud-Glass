@@ -85,6 +85,8 @@ provides = soundcloud-desktop
 conflicts = soundcloud-desktop
 conflicts = soundcloud-bin
 depend = alsa-lib
+depend = libdbus
+depend = xdg-utils
 depend = gtk3
 depend = webkit2gtk-4.1
 PKGINFO
@@ -92,4 +94,6 @@ PKGINFO
 mkdir -p "$out_dir"
 out_file="$out_dir/${pkgname}-${pkgver}-${pkgrel}-${arch}.pkg.tar.zst"
 tar --numeric-owner --owner=0 --group=0 -C "$root" -cf - .PKGINFO usr | zstd -q -T0 -19 -o "$out_file"
+# Keep one filename per architecture for pacman -U and releases/latest.
+cp "$out_file" "$out_dir/soundcloud-liquid-$arch.pkg.tar.zst"
 echo "arch=$out_file"

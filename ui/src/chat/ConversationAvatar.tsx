@@ -39,7 +39,6 @@ export const PublicMark = memo(function PublicMark({
       style={{
         width: size,
         height: size,
-        boxShadow: perf === 'beauty' ? '0 6px 18px var(--color-accent-glow)' : undefined,
       }}
     >
       {pulse && <span aria-hidden="true" className="ch-puck__pulse" />}

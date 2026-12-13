@@ -3,7 +3,7 @@ import { useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { navigate } from '../router';
 import { ChatGate } from './ChatGate';
-import { ChatsGlow } from './ChatsGlow';
+
 import { ConversationList } from './ConversationList';
 import { EmptyThread } from './EmptyThread';
 import { UploadTray } from './media/UploadTray';
@@ -83,7 +83,6 @@ export const ChatsPage = memo(function ChatsPage({ selectedId }: { selectedId?: 
   return (
     <ProfileScope id="chat-page">
       <div data-ui="chat-page" className="ch-page">
-        <ChatsGlow />
         <div className="ch-page__wrap">
           {showTwoColumns ? (
             <div className="ch-page__cols">

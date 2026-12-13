@@ -227,7 +227,8 @@ fn draw_track_header(
             ctx.tokens,
         );
         if let LayerKind::Text(ref mut t) = layer.kind {
-            t.letter_spacing = title_slot.style.letter_spacing.unwrap_or(-0.22);
+            t.letter_spacing = title_slot.style.letter_spacing.unwrap_or(0.0);
+            t.overflow = scd_paint::TextOverflow::Ellipsis;
         }
         ctx.scene.layers.push(layer);
     }

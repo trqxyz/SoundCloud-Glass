@@ -20,6 +20,8 @@ if [ -n "${GPG_FPR:-}" ]; then
   gpg --export "$GPG_FPR" > "$keyring"
   gpg_key="$(base64 -w0 "$keyring")"
 
+  # flatpak-builder exported the app before the signing key was imported.
+  ostree gpg-sign --repo="$repo" "app/$app_id/$(flatpak --default-arch)/$branch" "$GPG_FPR"
   flatpak build-update-repo \
     --gpg-sign="$GPG_FPR" \
     --title="$title" \
@@ -31,8 +33,7 @@ if [ -n "${GPG_FPR:-}" ]; then
   flatpak build-bundle "$repo" "$bundle" "$app_id" "$branch" \
     --runtime-repo="$runtime_repo" \
     --repo-url="$repo_url" \
-    --gpg-keys="$keyring" \
-    --gpg-sign="$GPG_FPR"
+    --gpg-keys="$keyring"
 
   cat > "$site/soundcloud-glass.flatpakrepo" <<REPO
 [Flatpak Repo]
@@ -128,11 +129,10 @@ cat > "$site/index.html" <<HTML
       <a class="btn sec" href="$homepage/releases/latest">GitHub Releases</a>
     </p>
     <h2>Install from terminal</h2>
-    <pre><code>flatpak remote-add --if-not-exists --user soundcloud-glass ${site_url%/}/soundcloud-glass.flatpakrepo
-flatpak install --user soundcloud-glass $app_id
+    <pre><code>flatpak install --user --from ${site_url%/}/soundcloud-glass.flatpakref
 flatpak run $app_id</code></pre>
     <h2>Update</h2>
-    <pre><code>flatpak update $app_id</code></pre>
+    <pre><code>flatpak update --user $app_id</code></pre>
   </main>
 </body>
 </html>

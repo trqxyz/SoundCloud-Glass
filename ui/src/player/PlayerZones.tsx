@@ -29,7 +29,13 @@ type BoardState = {
 
 const BoardCtx = createContext<BoardState | null>(null);
 
-const EMPTY: readonly string[] = [];
+const DEFAULT_ZONES: Record<Zone, readonly string[]> = {
+  title: [],
+  before: ['shuffle'],
+  after: ['repeat'],
+  left: ['like', 'more'],
+  right: ['sound', 'lyrics', 'queue', 'volume'],
+};
 
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
   if (a === b) return true;
@@ -96,7 +102,8 @@ export const PlayerZone = memo(function PlayerZone({
   const board = useContext(BoardCtx);
   const ids = useSlice(
     'ui.layouts',
-    (l) => (surface === 'deck' ? l?.deck.zones[zone] : l?.player.zones[zone]) ?? EMPTY,
+    (l) =>
+      (surface === 'deck' ? l?.deck.zones[zone] : l?.player.zones[zone]) ?? DEFAULT_ZONES[zone],
     sameIds,
   );
 
@@ -175,7 +182,7 @@ export const PlayerTransportRow = memo(function PlayerTransportRow({
         icon={<PrevIcon size={17} />}
         onClick={() => void rpc('player.prev').catch(() => {})}
       />
-      {surface === 'player' && <PlayPauseBtn />}
+      <PlayPauseBtn />
       <IconButton
         variant="ghost"
         size="md"

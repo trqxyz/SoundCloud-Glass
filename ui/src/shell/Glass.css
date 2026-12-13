@@ -844,3 +844,68 @@ html[data-perf="light"] .sh-app .glass-stage {
     transition: none;
   }
 }
+[data-glass] .soundcloud-nav a:focus-visible {
+  outline-offset: -5px;
+  border-radius: 10px;
+}
+[data-glass] :is(.soundcloud-nav a, .npb-play):focus:not(:focus-visible) {
+  outline: none;
+}
+[data-glass] .npb-dock {
+  width: min(100%, 1200px);
+  min-width: 0;
+}
+[data-glass] .npb-content {
+  gap: 2px;
+  padding: 10px 18px 6px;
+}
+[data-glass] .npb-time {
+  font-size: 11px;
+  font-family: inherit;
+  color: var(--color-text-secondary);
+}
+[data-glass] .npb .ui-seek__interactive {
+  height: 22px;
+  flex: 1;
+}
+[data-glass] .npb .ui-seek__rail {
+  background: rgb(var(--ink) / 0.19);
+  height: 3px;
+}
+[data-glass] .npb .ui-seek__interactive:hover .ui-seek__rail {
+  height: 5px;
+}
+[data-glass] .npb .ui-seek__fill {
+  background: var(--color-accent);
+}
+[data-glass] .npb[data-tucked="true"] {
+  transform: translateY(105%);
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-perf="light"]) [data-glass] .npb {
+    transition:
+      transform 370ms cubic-bezier(0.19, 0.89, 0.27, 1),
+      opacity 180ms ease-out,
+      right 220ms var(--lens),
+      visibility 0s;
+  }
+  html:not([data-perf="light"]) [data-glass] .npb[data-tucked="true"] {
+    transition:
+      transform 230ms cubic-bezier(0.42, 0, 0.8, 0.51),
+      opacity 180ms ease-in,
+      visibility 0s 230ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-glass] .npb {
+    transition: none;
+  }
+}
+[data-glass="cinema"][data-home="true"] .glass-art {
+  object-position: center 32%;
+  filter: blur(26px);
+  transform: scale(1.1);
+  opacity: 0.72;
+}

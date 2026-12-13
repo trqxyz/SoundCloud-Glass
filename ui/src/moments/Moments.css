@@ -26,38 +26,12 @@
   gap: 10px;
 }
 
-.mo-top__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: rgb(var(--ink) / 0.25);
-}
-
-.mo-top__dot.is-live {
-  background: var(--color-accent);
-  box-shadow: 0 0 10px var(--color-accent);
-  animation: mo-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes mo-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-
 .mo-top__title {
   margin: 0;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  color: rgb(var(--ink) / 0.9);
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
 }
-
 .mo-top__filters {
   display: flex;
   flex-wrap: wrap;
@@ -148,5 +122,74 @@
 
   .mo-empty {
     padding: 16px 20px 48px;
+  }
+}
+.mo-page {
+  background: rgb(var(--paper) / 0.78);
+}
+.mo-top {
+  padding: 24px clamp(20px, 4cqi, 64px) 20px;
+  border-bottom: 1px solid var(--shell-line);
+}
+.mo-top__filters > button {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-size: 14px;
+}
+.mo-wait {
+  text-align: center;
+}
+.mo-wait h2 {
+  font-size: 24px;
+  letter-spacing: -0.025em;
+  margin: 22px 0 8px;
+  font-weight: 600;
+}
+.mo-wait p {
+  margin: 0 auto 20px;
+  max-width: 340px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+}
+.mo-wait button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 550;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+.mo-wait button:hover {
+  text-decoration: underline;
+}
+.mo-sample {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.mo-sample i {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mo-sample i {
+    animation: mo-signal 460ms var(--lens) backwards;
+  }
+  @keyframes mo-signal {
+    from {
+      transform: scaleY(0.08);
+      opacity: 0;
+    }
+    66% {
+      transform: scaleY(1.12);
+    }
   }
 }

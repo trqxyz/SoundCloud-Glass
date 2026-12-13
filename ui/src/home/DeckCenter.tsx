@@ -3,7 +3,7 @@ import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { PlayerZone } from '../player/PlayerZones';
 import { navigate } from '../router';
-import { CoverFade, imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon, SafeImg } from '../ui';
+import { imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon, SafeImg } from '../ui';
 import { RecordDisc } from './Record';
 import './DeckCenter.css';
 
@@ -35,25 +35,12 @@ function sameTitle(a: TitleInfo, b: TitleInfo): boolean {
 }
 
 export const DeckFrame = memo(function DeckFrame({ children }: { children: ReactNode }) {
-  const t = useT();
   const cinema = useSlice('settings.desktop', (s) => s?.cinemaGlass ?? false);
-  const opacity = useSlice('settings.desktop', (s) => s?.deckCoverOpacity ?? 1);
 
   return (
     <div data-ui="deck-frame" className="dk-frame">
       {!cinema && <RecordDisc />}
-      <div className="dk-frame__inner" style={{ opacity }}>
-        {children}
-      </div>
-      <CoverFade
-        value={opacity}
-        onChange={(v) =>
-          void rpc('settings.desktop_patch', { deckCoverOpacity: v }).catch(() => {})
-        }
-        label={t('homeCoverOpacity')}
-        dataUi="deck-cover-fade"
-        className="dk-fade"
-      />
+      <div className="dk-frame__inner">{children}</div>
     </div>
   );
 });

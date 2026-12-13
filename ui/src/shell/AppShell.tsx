@@ -135,15 +135,18 @@ export const AppShell = memo(function AppShell() {
     if (!main || typeof IntersectionObserver === 'undefined') return;
     let observer: IntersectionObserver | null = null;
     const attach = () => {
-      const hero = main.querySelector('.sc-feature');
+      const hero = main.querySelector('.dk-controls__transport');
       if (!hero) return false;
       observer?.disconnect();
       observer = new IntersectionObserver(
         (entries) => {
           const entry = entries[0];
-          if (entry) setHeroVisible(entry.isIntersecting);
+          if (!entry) return;
+          // Leave a dead band around the edge so small scroll reversals don't flicker.
+          if (entry.intersectionRatio < 0.1) setHeroVisible(false);
+          else if (entry.intersectionRatio >= 0.55) setHeroVisible(true);
         },
-        { root: main, threshold: 0.12 },
+        { root: main, threshold: [0.1, 0.55] },
       );
       observer.observe(hero);
       return true;
@@ -163,7 +166,7 @@ export const AppShell = memo(function AppShell() {
     };
   }, [onHome, hasTrack]);
 
-  const hideNowPlaying = onHome ? !hasTrack || heroVisible : onMoments && !hasTrack;
+  const hideNowPlaying = (onHome || onMoments) && !hasTrack;
   const isChats = /^\/chats(?:\/(?!storage(?:\/|$)).*)?$/.test(pathname);
   const mainClass = [
     'sh-main',
@@ -243,7 +246,7 @@ export const AppShell = memo(function AppShell() {
 
           {!hideNowPlaying && (
             <ProfileScope id="now-playing">
-              <NowPlayingBar />
+              <NowPlayingBar tucked={onHome && heroVisible} />
             </ProfileScope>
           )}
         </>

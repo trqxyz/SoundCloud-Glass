@@ -1,7 +1,7 @@
 use scd_native_ui::{UiIcon, WidgetCtx, icon_layer};
 use scd_paint::{
     AccessibilityInfo, AccessibilityRole, Border, Color, CornerRadii, GradientStop, Layer,
-    LayerKind, LayerStyle, LinearGradient, Paint, Palette, Point, Rect, Shadow, StateOverride,
+    LayerKind, LayerStyle, LinearGradient, Paint, Palette, Point, Rect, StateOverride,
 };
 
 use crate::slot_style::{apply_common_slot_style, resolve_color_ref_or};
@@ -27,31 +27,16 @@ pub(crate) fn push_hero_play_button(
 ) {
     let tokens = ctx.tokens;
     let ov = spec.style_override;
-    let radii = ov.radii.unwrap_or(CornerRadii::uniform(spec.radius));
-    let fill = ov.fill.clone().unwrap_or_else(|| {
-        if spec.dimmed_ct {
-            Paint::Solid(tokens.accent.with_alpha(0.55).into())
-        } else {
-            Paint::LinearGradient(LinearGradient {
-                start: Point::new(0.0, 0.0),
-                end: Point::new(0.0, 1.0),
-                stops: vec![
-                    GradientStop::new(0.0, tokens.accent_hi),
-                    GradientStop::new(1.0, tokens.accent),
-                ],
-            })
-        }
-    });
-    let border = ov.border.clone().or_else(|| {
-        let ba = if spec.dimmed_ct {
-            0.14
-        } else if spec.compact {
-            0.20
-        } else {
-            0.24
-        };
-        Some(Border::solid(1.0, Color::WHITE.with_alpha(ba)))
-    });
+    let radii = ov.radii.unwrap_or(CornerRadii::uniform(if spec.compact {
+        spec.radius
+    } else {
+        spec.rect.height.min(spec.rect.width) * 0.5
+    }));
+    let fill = ov
+        .fill
+        .clone()
+        .unwrap_or_else(|| Paint::Solid(tokens.accent.into()));
+    let border = ov.border.clone();
     let btn_alpha = if spec.dimmed_ct {
         0.58
     } else if spec.disabled {
@@ -69,24 +54,7 @@ pub(crate) fn push_hero_play_button(
         ..LayerStyle::default()
     };
     if !spec.light_perf && !spec.disabled && !spec.dimmed_ct {
-        if ov.shadows.is_empty() && !spec.compact {
-            style.shadows.push(Shadow::new(
-                0.0,
-                5.0,
-                14.0,
-                -2.0,
-                tokens.accent.with_alpha(0.48),
-            ));
-            style.shadows.push(Shadow::new(
-                0.0,
-                2.0,
-                4.0,
-                0.0,
-                Color::BLACK.with_alpha(0.45),
-            ));
-        } else {
-            style.shadows = ov.shadows.clone();
-        }
+        style.shadows = ov.shadows.clone();
     }
     let mut a11y = AccessibilityInfo::new(AccessibilityRole::Button, spec.a11y_name);
     a11y.disabled = spec.disabled;

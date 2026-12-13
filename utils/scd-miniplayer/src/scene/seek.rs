@@ -1,7 +1,7 @@
 use scd_native_ui::{WidgetCtx, format_duration};
 use scd_paint::{
-    AccessibilityInfo, AccessibilityRole, Border, Color, CornerRadii, Layer, LayerKind, LayerStyle,
-    Paint, Palette, Rect, Shadow,
+    AccessibilityInfo, AccessibilityRole, Border, CornerRadii, Layer, LayerKind, LayerStyle, Paint,
+    Palette, Rect,
 };
 
 use crate::i18n::text;
@@ -195,48 +195,6 @@ fn draw_waveform_seek(
             visible: ab_range_rect.is_some(),
             ..LayerStyle::default()
         }),
-    );
-
-    let head_rect = Rect::new(
-        (head_x - 0.75).clamp(bars_rect.x, bars_rect.right() - 1.5),
-        bars_rect.y - 2.0,
-        1.5,
-        bars_rect.height + 3.0,
-    );
-    let mut head_style = LayerStyle {
-        visible: dur > 0.0,
-        opacity,
-        ..LayerStyle::default()
-    };
-    if !model.click_through && !light_perf {
-        head_style.shadows.push(Shadow::new(
-            0.0,
-            0.0,
-            6.0,
-            0.0,
-            played_fallback.with_alpha(0.72),
-        ));
-    }
-    let head_color = resolve_color_ref_or(
-        ov.fg.as_ref(),
-        pal,
-        if ctx.tokens.is_dark {
-            Color::WHITE.with_alpha(0.95)
-        } else {
-            played_fallback
-        },
-    );
-    ctx.scene.layers.push(
-        Layer::new(
-            "seek-playhead",
-            LayerKind::RoundedRect {
-                rect: head_rect,
-                radii: CornerRadii::uniform(1.0),
-                fill: Paint::Solid(head_color.into()),
-                border: None,
-            },
-        )
-        .with_style(head_style),
     );
 
     draw_waveform_times(

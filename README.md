@@ -1,61 +1,74 @@
 # SoundCloud Glass
 
-Неофициальный настольный клиент на основе [SoundCloud Desktop от zxcloli666](https://github.com/zxcloli666/SoundCloud-Desktop/tree/a411c9b4aeb1231c861d41900f47935f63c0f934). Исходная лицензия [MIT](LICENSE) сохранена.
+Неофициальный клиент SoundCloud для Linux, Windows и macOS. Управляйте музыкой по форме волны, переключайте треки в мини-плеере и выбирайте между двумя вариантами оформления в **Настройки → Оформление → Liquid Glass**.
 
-В разделе **Настройки → Оформление → Liquid Glass** можно выбрать один из двух режимов. Выбор сохраняется при перезапуске и работает с любой выбранной цветовой темой.
+[Скачать последнюю версию](https://github.com/trqxyz/SoundCloud-Glass/releases/latest) · [История выпусков](https://github.com/trqxyz/SoundCloud-Glass/releases) · [Состояние сборок](https://github.com/trqxyz/SoundCloud-Glass/actions/workflows/glass-build.yml)
 
-### Vinyl Glass
+![Главная страница в режиме Vinyl Glass](docs/glass/vinyl.png)
 
-Обложка с вращающейся пластинкой, интерактивная волна, рекомендации и очередь в соседних колонках.
+## Установка одной командой
 
-![Vinyl Glass](docs/glass/vinyl.png)
+Выберите один способ. Обе команды сами скачивают приложение. Пакеты публикуются проектом на GitHub.
 
-### Cinema Glass
+### Arch Linux, CachyOS и EndeavourOS
 
-Фоном служит обложка текущего трека без дублирующих мини-обложек. Очередь прокручивается горизонтально под плеером.
+```sh
+sudo pacman -U "https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-liquid-$(uname -m).pkg.tar.zst"
+```
+
+Поддерживаются x86_64 и aarch64. Для запуска откройте **SoundCloud Glass** в меню приложений или выполните `soundcloud-desktop`. Для обновления повторите команду установки. Для удаления выполните `sudo pacman -R soundcloud-glass`.
+
+Пакет называется `soundcloud-glass` и может заменить конфликтующий пакет исходного клиента. Проверьте список изменений перед подтверждением. При установке по URL отдельный репозиторий pacman не добавляется.
+
+### Flatpak для Linux x86_64
+
+```sh
+flatpak install --user --from https://trqxyz.github.io/SoundCloud-Glass/soundcloud-glass.flatpakref
+```
+
+Flatpak предложит добавить подписанный репозиторий проекта и установить среду GNOME из Flathub, если она нужна. Если Flathub ещё не подключён, выполните `flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`, затем повторите установку.
+
+| Действие | Команда |
+| --- | --- |
+| Запустить | `flatpak run io.github.trqxyz.SoundCloudGlass` |
+| Обновить | `flatpak update --user io.github.trqxyz.SoundCloudGlass` |
+| Удалить | `flatpak uninstall --user io.github.trqxyz.SoundCloudGlass` |
+
+Отпечаток ключа Flatpak — `3B21 3F0C 640A 02C5 B627 C434 CF55 2A4B 893B E617`.
+
+## Другие варианты установки
+
+| Система | Пакеты последнего выпуска |
+| --- | --- |
+| Windows x64 | [Установщик](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop_x64-setup.exe) · [MSI](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop_x64_en-US.msi) · [Portable ZIP](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/SoundCloud-Glass-x64-portable.zip) |
+| macOS Apple Silicon | [DMG](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop_aarch64.dmg) |
+| Linux x64 | [DEB](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop_amd64.deb) · [RPM](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop.x86_64.rpm) · [AppImage](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop_amd64.AppImage) · [tar.gz](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-glass_linux-x64.tar.gz) |
+| Linux ARM64 | [DEB](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop_arm64.deb) · [RPM](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop.aarch64.rpm) · [AppImage](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop_aarch64.AppImage) · [tar.gz](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-glass_linux-arm64.tar.gz) |
+
+[Контрольные суммы SHA-256](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/SHA256SUMS.txt) доступны для каждого выпуска. Системная подпись установщиков Windows и нотарификация macOS не настроены.
+
+## Интерфейс
+
+**Vinyl Glass** показывает вращающуюся пластинку, рекомендации и очередь в соседних колонках. **Cinema Glass** использует обложку трека как фон. Под плеером видны ближайшие треки и переход к полной очереди.
 
 ![Cinema Glass](docs/glass/cinema.png)
 
-Обе главные страницы показаны на тестовых данных с одной иллюстрацией для всех треков. [Экран входа](docs/glass/login.png) и [настройки](docs/glass/settings.png) сняты при локальном запуске.
+<details>
+<summary>Мини-плеер, прокрутка, библиотека, чаты и моменты</summary>
 
-### Что важно перед установкой
+![Мини-плеер](docs/glass/mini.png)
+![Плеер после прокрутки](docs/glass/scroll.png)
+![Библиотека](docs/glass/library.png)
+![Чаты](docs/glass/chats.png)
+![Моменты](docs/glass/moments.png)
 
-Предложения STAR удалены, платёжный модуль в обычной сборке отключён. Условия доступа к контенту SoundCloud остаются прежними. Клиент сохраняет совместимый профиль (`com.soundcloud.desktop`), а проверка обновлений переведена на релизы [trqxyz/SoundCloud-Glass](https://github.com/trqxyz/SoundCloud-Glass/releases).
+</details>
 
-### Автоматические сборки и установка
+Снимки сделаны на тестовых данных. Клиент сохраняет выбранное оформление. Обычная установка может использовать профиль исходного приложения. Flatpak хранит данные отдельно. Предложения STAR удалены. Условия доступа к музыке определяет SoundCloud.
 
-Релизные пакеты собираются в [GitHub Actions](https://github.com/trqxyz/SoundCloud-Glass/actions/workflows/glass-build.yml) при пуше тегов `glass-v*` / `v*` или вручную через **Run workflow** (с опцией публикации релиза и Flatpak-репозитория). Готовые пакеты и `SHA256SUMS.txt` публикуются в [GitHub Releases](https://github.com/trqxyz/SoundCloud-Glass/releases).
+## Сборка из исходников
 
-| Система | Архитектура | Форматы |
-| --- | --- | --- |
-| Linux | x64, ARM64 | DEB, RPM, AppImage, Arch (`.pkg.tar.zst`), Portable `tar.gz` (с `install.sh`) |
-| Linux (Flatpak) | x64 | `.flatpak` bundle + Flatpak-репозиторий (`io.github.trqxyz.SoundCloudGlass`) |
-| Windows | x64 | Setup EXE, MSI, Portable ZIP, Portable EXE |
-| macOS | Apple Silicon | DMG, `.app.tar.gz` |
-
-#### Установка через Flatpak
-
-```sh
-flatpak remote-add --if-not-exists --user soundcloud-glass https://trqxyz.github.io/SoundCloud-Glass/soundcloud-glass.flatpakrepo
-flatpak install --user soundcloud-glass io.github.trqxyz.SoundCloudGlass
-flatpak run io.github.trqxyz.SoundCloudGlass
-```
-
-Либо скачайте `soundcloud-glass.flatpak` со страницы [Releases](https://github.com/trqxyz/SoundCloud-Glass/releases/latest):
-
-```sh
-flatpak install --user ./soundcloud-glass.flatpak
-```
-
-#### Установка на Arch Linux
-
-```sh
-sudo pacman -U ./soundcloud-glass-*.pkg.tar.zst
-```
-
-### Локальная сборка
-
-Установите Rust через rustup, Node.js 24 и pnpm 10.28.0. Системные библиотеки для каждой платформы перечислены в [workflow](.github/workflows/glass-build.yml).
+Используйте Node.js 24, pnpm 10.28.0 и rustup. Версия Rust закреплена в [rust-toolchain.toml](rust-toolchain.toml). Системные зависимости перечислены в [конфигурации сборки](.github/workflows/glass-build.yml).
 
 ```sh
 cd ui
@@ -67,4 +80,8 @@ cd ..
 cargo build --locked --release --bin soundcloud-desktop
 ```
 
-Исполняемый файл появится в `target/release`.
+Исполняемый файл появится в `target/release`. Для локальной упаковки на Linux x86_64 используйте `scripts/package-glass-linux.sh target/release/soundcloud-desktop arch` или замените последний аргумент на `flatpak`. Локальному скрипту нужны makepkg с base-devel для Arch или GNOME Platform 51 для Flatpak. Локальные тестовые пакеты не подписываются.
+
+Для выпуска обновите версию в Cargo.toml и Cargo.lock. Отправьте тег вида `glass-v9.1.1`. GitHub Actions собирает пакеты, публикует релиз и обновляет репозиторий Flatpak на GitHub Pages.
+
+Основано на [SoundCloud Desktop от zxcloli666](https://github.com/zxcloli666/SoundCloud-Desktop/tree/a411c9b4aeb1231c861d41900f47935f63c0f934). [Лицензия MIT](LICENSE).

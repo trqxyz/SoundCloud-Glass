@@ -6,7 +6,7 @@ import { openTrackMenu } from '../menu';
 import { formatTime, imageProxyUrl, TrackRating, TrackRow, VirtualList } from '../ui';
 
 const EMPTY_ITEMS: HomeUpNextItem[] = [];
-const CINEMA_LIMIT = 24;
+const CINEMA_LIMIT = 3;
 
 const UpNextRow = memo(function UpNextRow({
   item,

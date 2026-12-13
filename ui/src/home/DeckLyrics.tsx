@@ -117,7 +117,7 @@ export const LyricNext = memo(function LyricNext() {
 export const LyricInline = memo(function LyricInline() {
   const urn = useSlice('ui.player_track', (v) => v?.urn ?? null);
   const { line, next } = useActiveLyric(urn);
-  if (!urn) return null;
+  if (!urn || (!line && !next)) return null;
   return (
     <div data-ui="deck-lyrics" aria-live="polite" className="dk-lyric-inline">
       {line && <LitLine key={line.time} line={line} className="dk-lyric-inline__cur" />}

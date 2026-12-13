@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=SoundCloud Glass
+Type=Application
+Exec=soundcloud-desktop
+Icon=soundcloud-glass
+Categories=AudioVideo;Audio;Player;
+Terminal=false
+StartupNotify=true

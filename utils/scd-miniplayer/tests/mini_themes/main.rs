@@ -272,3 +272,46 @@ fn cover_color_role_tracks_aura_color() {
     );
     assert_ne!(px1, px2);
 }
+
+#[test]
+fn glass_long_title_preview() {
+    let look = LookSlice {
+        scheme: ResolvedScheme::Dark,
+        preset: Default::default(),
+        perf_mode: PerfMode::Beauty,
+        accent: "#ff5500".to_owned(),
+        bg: "#14151c".to_owned(),
+        from_theme: None,
+        vars: Default::default(),
+    };
+
+    let mut renderer = Renderer::new();
+    register_icons(renderer.cache());
+    let mut model = sample_model(
+        &look,
+        MiniPlayerMode::Normal,
+        MiniPlayerGameLook::Compact,
+        true,
+    );
+    let track = model.track.as_mut().unwrap();
+    track.title = "ТЫ ГОРИШЬ КАК ОГОНЬ (2021)".into();
+    track.artist = "SLAVA MARLOW".into();
+    let tokens = build_tokens(&look, &model.font);
+    let (scene, _) = build_miniplayer_scene(&model, &tokens, &MiniPlayerBuildOptions::default());
+    let px = render_pixels(
+        &mut renderer,
+        &scene,
+        &tokens,
+        &model,
+        None,
+        Duration::ZERO,
+        &InteractionState::default(),
+    );
+    assert!(scene.layers.iter().any(|layer| matches!(&layer.kind,scd_paint::LayerKind::Text(t) if t.text == "ТЫ ГОРИШЬ КАК ОГОНЬ (2021)" && t.overflow == scd_paint::TextOverflow::Ellipsis && t.letter_spacing == 0.0)));
+    for slot in [SlotId::StatusLed, SlotId::QualityBadge] {
+        assert!(!scene.layers.iter().any(|layer| layer.id.0 == slot.as_str()));
+    }
+    if let Some(p) = std::env::var_os("GLASS_PREVIEW") {
+        std::fs::write(p, px).unwrap();
+    }
+}

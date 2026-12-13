@@ -6,7 +6,6 @@ export type SeekPaintTargets = {
   rootEl: HTMLDivElement | null;
   trackEl: HTMLDivElement | null;
   barsEl: HTMLDivElement | null;
-  playheadEl: HTMLDivElement | null;
   fillEl: HTMLDivElement | null;
   curEl: HTMLSpanElement | null;
   durEl: HTMLButtonElement | null;
@@ -32,7 +31,6 @@ export function paintSeek(targets: SeekPaintTargets, state: SeekPaintState) {
   const ratio = dur > 0 ? Math.max(0, Math.min(1, activePos / dur)) : 0;
   const pct = `${(ratio * 100).toFixed(3)}%`;
 
-  if (targets.playheadEl) targets.playheadEl.style.left = pct;
   if (targets.fillEl) targets.fillEl.style.width = pct;
   if (targets.trackEl) targets.trackEl.setAttribute('aria-valuenow', String(Math.round(activePos)));
 

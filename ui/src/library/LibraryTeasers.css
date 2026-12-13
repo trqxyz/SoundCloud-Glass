@@ -2,10 +2,8 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 15px 18px;
-  border-radius: 22px;
-  border: 1px solid var(--shell-line);
-  background: var(--ui-card-bg);
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--shell-line);
   text-decoration: none;
   color: inherit;
   transition:
@@ -14,36 +12,28 @@
 }
 
 .lib-teaser:hover {
-  background: var(--ui-row-hover);
-  border-color: var(--shell-line-hi);
+  color: var(--color-accent);
 }
 
-.lib-teaser--recap {
-  background:
-    linear-gradient(
-      120deg,
-      rgb(var(--accent-rgb) / 0.16),
-      rgb(var(--star-from) / 0.1) 55%,
-      transparent
-    ),
-    var(--ui-card-bg);
+.lib-teaser__wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-accent);
 }
-
+.lib-teaser__wave i {
+  width: 2px;
+  background: currentColor;
+  border-radius: 1px;
+}
 .lib-teaser__ico {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: rgb(var(--ink) / 0.06);
+  width: 38px;
+  height: 32px;
   color: var(--ui-muted);
   flex-shrink: 0;
-}
-
-.lib-teaser__ico--accent {
-  background: rgb(var(--accent-rgb) / 0.18);
-  color: var(--color-accent);
 }
 
 .lib-teaser__body {
@@ -93,4 +83,8 @@
 
 .lib-teaser:hover .lib-teaser__chev {
   color: var(--ui-text);
+}
+
+.lib-teaser:hover .lib-teaser__title {
+  color: inherit;
 }

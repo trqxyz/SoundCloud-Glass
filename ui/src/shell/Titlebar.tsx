@@ -14,7 +14,6 @@ import {
   MinimizeIcon,
   MiniPlayerIcon,
   MoonIcon,
-  RefreshIcon,
   SettingsIcon,
   SidebarToggleIcon,
   SunIcon,
@@ -50,12 +49,6 @@ const NavButtons = memo(function NavButtons() {
   const canBack = useCanGoBack();
   const canForward = useCanGoForward();
 
-  const reload = () => {
-    void rpc('themes.mark_reload')
-      .catch(() => {})
-      .finally(() => window.location.reload());
-  };
-
   return (
     <div data-ui="titlebar-navigation" className="sh-nav-btns">
       <button
@@ -77,16 +70,6 @@ const NavButtons = memo(function NavButtons() {
         onClick={goForward}
       >
         <ChevronRightIcon size={16} />
-      </button>
-
-      <button
-        type="button"
-        className="shell-btn"
-        aria-label={t('reload')}
-        title={t('reload')}
-        onClick={reload}
-      >
-        <RefreshIcon size={14} />
       </button>
     </div>
   );

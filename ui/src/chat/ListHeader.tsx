@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../core';
 import { useT } from '../i18n';
 import { navigate } from '../router';
 import { CloseIcon, ImageIcon, PlusIcon, SearchIcon } from '../ui';
+import { ChatFolders } from './FilterChips';
 import { QuotaRing } from './storage/QuotaRing';
 
 const SEARCH_MIN = 2;
@@ -103,6 +104,7 @@ export const ListHeader = memo(function ListHeader({
     return (
       <div className="ch-head ch-head--dock">
         {search}
+        <ChatFolders />
         <StorageButton big={false} />
         <NewChatButton big={false} />
       </div>
@@ -115,6 +117,7 @@ export const ListHeader = memo(function ListHeader({
         <h1 className="ch-head__title">{t('chTitle')}</h1>
         {serverReady && (
           <div className="ch-head__acts">
+            <ChatFolders />
             <StorageButton big />
             <NewChatButton big />
           </div>

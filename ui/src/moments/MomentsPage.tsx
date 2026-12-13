@@ -16,17 +16,11 @@ import { MomentsBackdrop } from './MomentsBackdrop';
 import { MomentsStage } from './MomentsStage';
 import './Moments.css';
 
-const LiveDot = memo(function LiveDot() {
-  const live = useSlice('player.preview', (p) => p?.kind === 'moment' && p.phase === 'playing');
-  return <span className={live ? 'mo-top__dot is-live' : 'mo-top__dot'} aria-hidden="true" />;
-});
-
 const MomentsTopBar = memo(function MomentsTopBar() {
   const t = useT();
   return (
     <header className="mo-top">
       <div className="mo-top__left">
-        <LiveDot />
         <h1 className="mo-top__title">{t('moTitle')}</h1>
       </div>
       <div className="mo-top__filters" data-no-drag="">
@@ -74,7 +68,7 @@ export const MomentsPage = memo(function MomentsPage() {
   return (
     <ProfileScope id="moments-page">
       <div data-ui="moments" className="mo-page">
-        <MomentsBackdrop />
+        {data?.current && <MomentsBackdrop />}
         <MomentsTopBar />
         <div className="mo-body">
           {!data || data.status === 'loading' ? (
@@ -110,14 +104,22 @@ export const MomentsPage = memo(function MomentsPage() {
             </div>
           ) : data.status === 'empty' || !data.current ? (
             <div data-ui="moments-empty" className="mo-empty">
-              <Empty
-                icon={<MomentsIcon size={26} />}
-                title={t('moWaitingTitle')}
-                hint={t('moWaitingDesc')}
-                actionLabel={t('retry')}
-                actionIcon={<RefreshIcon size={14} />}
-                onAction={onReload}
-              />
+              <section className="mo-wait" role="status">
+                <div className="mo-sample" aria-hidden="true">
+                  {[
+                    6, 12, 18, 10, 8, 14, 25, 33, 19, 11, 18, 29, 44, 38, 20, 25, 14, 10, 16, 27,
+                    22, 12, 6, 11, 7,
+                  ].map((height, i) => (
+                    <i key={i} style={{ height, animationDelay: `${i * 18}ms` }} />
+                  ))}
+                </div>
+                <h2>{t('moWaitingTitle')}</h2>
+                <p>{t('moWaitingDesc')}</p>
+                <button type="button" onClick={onReload}>
+                  <RefreshIcon size={15} />
+                  {t('retry')}
+                </button>
+              </section>
             </div>
           ) : (
             <MomentsStage

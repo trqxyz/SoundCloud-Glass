@@ -3,8 +3,9 @@ import { rpc, useSlice } from '../core';
 import type { ListFilter } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { ArchiveIcon, UserPlusIcon } from '../ui';
-import { ChipScroller } from './ChipScroller';
+
 import { unreadLabel } from './format';
+import './chat-chips.css';
 
 const KINDS: ReadonlyArray<{ id: ListFilter; label: MessageKey }> = [
   { id: 'all', label: 'chFilterAll' },
@@ -16,17 +17,15 @@ const KINDS: ReadonlyArray<{ id: ListFilter; label: MessageKey }> = [
 export const FilterChips = memo(function FilterChips() {
   const t = useT();
   const filter = useSlice('ui.chat_list', (l) => l?.filter ?? 'all');
-  const reqCount = useSlice('ui.chat_list', (l) => l?.requests.length ?? 0);
+
   const unread = useSlice('ui.chat_badge', (b) => b?.unread ?? 0);
 
   const pick = (next: ListFilter) => {
     void rpc('chat.set_filter', { filter: next }).catch(() => {});
   };
-  const toggle = (id: ListFilter) => pick(filter === id ? 'all' : id);
-
   return (
     <div className="ch-filters">
-      <ChipScroller active={filter}>
+      <div className="ch-filter-tabs">
         {KINDS.map((item) => (
           <button
             key={item.id}
@@ -43,7 +42,18 @@ export const FilterChips = memo(function FilterChips() {
             )}
           </button>
         ))}
-      </ChipScroller>
+      </div>
+    </div>
+  );
+});
+export const ChatFolders = memo(function ChatFolders() {
+  const t = useT();
+  const filter = useSlice('ui.chat_list', (l) => l?.filter ?? 'all');
+  const reqCount = useSlice('ui.chat_list', (l) => l?.requests.length ?? 0);
+  const toggle = (id: ListFilter) =>
+    void rpc('chat.set_filter', { filter: filter === id ? 'all' : id }).catch(() => {});
+  return (
+    <div className="ch-folders">
       <button
         type="button"
         data-ui="chat-filter"

@@ -2,7 +2,7 @@ import { memo } from 'react';
 import type { LibraryStatsTeaser } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { Link } from '../router';
-import { ChartBarIcon, ChevronRightIcon, DislikeIcon, SparklesIcon } from '../ui';
+import { ChartBarIcon, ChevronRightIcon, DislikeIcon } from '../ui';
 import './LibraryTeasers.css';
 
 function formatHours(ms: number): string {
@@ -64,12 +64,13 @@ export const RecapTeaserCard = memo(function RecapTeaserCard({ year }: { year: n
   const t = useT();
   return (
     <Link to="/recap" className="lib-teaser lib-teaser--recap">
-      <span className="lib-teaser__ico lib-teaser__ico--accent" aria-hidden="true">
-        <SparklesIcon size={20} />
+      <span className="lib-teaser__wave" aria-hidden="true">
+        {[9, 15, 22, 13, 19, 30, 22, 12, 16, 9].map((height, i) => (
+          <i key={i} style={{ height }} />
+        ))}
       </span>
       <div className="lib-teaser__body">
         <p className="lib-teaser__title">{t('libRecapTitle', { year })}</p>
-        <p className="lib-teaser__sub">{t('libRecapSub')}</p>
       </div>
       <span className="lib-teaser__chev" aria-hidden="true">
         <ChevronRightIcon size={18} />

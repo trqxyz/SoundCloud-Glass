@@ -5,7 +5,6 @@ import { useT } from '../i18n';
 import { PlayerSeek } from '../player/PlayerSeek';
 import { navigate } from '../router';
 import {
-  CoverFade,
   EyeIcon,
   imageProxyUrl,
   MicVocalIcon,
@@ -46,7 +45,7 @@ const TrackArtwork = memo(function TrackArtwork({
 }) {
   const t = useT();
   const videoPlace = useSlice('settings.core', (s) => s?.videoPlace ?? 'cover');
-  const coverOpacity = useSlice('settings.core', (s) => s?.videoCoverOpacity ?? 1);
+
   const coverBoxOpacity = useSlice('ui.lyrics_panel', (p) => p?.coverBoxOpacity ?? 1);
   const opaque = useVideoOpaque();
 
@@ -156,15 +155,6 @@ const TrackArtwork = memo(function TrackArtwork({
           )}
         </div>
         <VideoLoadMark host="player-cover" className="ly-art__vload" />
-        {behind && (
-          <CoverFade
-            value={coverOpacity}
-            onChange={(v) => void rpc('settings.patch', { videoCoverOpacity: v }).catch(() => {})}
-            label={t('lyVideoCoverOpacity')}
-            dataUi="lyrics-cover-fade"
-            className="ly-art__fade"
-          />
-        )}
       </div>
 
       {view === 'art' && showArt && (

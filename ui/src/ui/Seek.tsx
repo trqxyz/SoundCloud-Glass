@@ -120,14 +120,7 @@ export const Seek = memo(function Seek({
               }
             />
           ))}
-          {!disabled && !loading && (
-            <div
-              ref={(el) => {
-                refs.current.playhead = el;
-              }}
-              className="ui-seek__playhead"
-            />
-          )}
+
           <div
             ref={(el) => {
               refs.current.needle = el;

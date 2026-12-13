@@ -34,7 +34,7 @@ test('Glass picker follows the saved setting and defaults to Vinyl', async () =>
   assert.doesNotMatch(cardSource, /scheme:\s*'dark'/);
 });
 
-test('Cinema Glass omits the duplicate small cover while Vinyl Glass keeps it', async () => {
+test('Both decks display one cover with working transport, only Vinyl has a record', async () => {
   const { FlowDeck } = await vite.ssrLoadModule('/src/home/FlowDeck.tsx');
   setSlice('ui.home_layout', { authenticated: true, blocks: ['river'] });
   setSlice('ui.player_track', {
@@ -52,7 +52,14 @@ test('Cinema Glass omits the duplicate small cover while Vinyl Glass keeps it', 
 
   setSlice('settings.desktop', { cinemaGlass: true });
   const cinemaHtml = renderToStaticMarkup(createElement(FlowDeck));
-  assert.doesNotMatch(cinemaHtml, /data-ui="deck-cover"/);
+  assert.match(vinylHtml, /record-disc/);
+  assert.doesNotMatch(cinemaHtml, /record-disc/);
+  for (const html of [vinylHtml, cinemaHtml]) {
+    assert.equal(html.match(/data-ui="deck-cover"/g)?.length, 1);
+    assert.equal(html.match(/data-ui="play-button"/g)?.length, 1);
+    assert.match(html, /data-ui="player-transport".*data-ui="play-button"/);
+    assert.doesNotMatch(html, /deck-cover-fade|ui-seek__playhead/);
+  }
 });
 
 test('LoginPage renders window controls for frameless windows', async () => {

@@ -1,0 +1,21 @@
+pkgname=soundcloud-glass
+pkgver=9.1.1
+pkgrel=1
+pkgdesc='Unofficial SoundCloud desktop player with Vinyl and Cinema layouts'
+arch=('x86_64')
+url='https://github.com/trqxyz/SoundCloud-Glass'
+license=('MIT')
+depends=('webkit2gtk-4.1' 'gtk3' 'alsa-lib' 'opus' 'libdbus' 'gcc-libs' 'glibc' 'xdg-utils' 'xz')
+provides=('soundcloud-desktop')
+conflicts=('soundcloud-desktop' 'soundcloud-bin')
+options=('!strip' '!debug')
+source=('soundcloud-glass' 'soundcloud-glass.desktop' 'icon.png' 'LICENSE')
+# The local packaging script replaces this line with the hashes of the build inputs.
+sha256sums=()
+
+package() {
+  install -Dm755 soundcloud-glass "$pkgdir/usr/bin/soundcloud-desktop"
+  install -Dm644 soundcloud-glass.desktop "$pkgdir/usr/share/applications/soundcloud-glass.desktop"
+  install -Dm644 icon.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/soundcloud-glass.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

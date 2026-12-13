@@ -30,7 +30,7 @@ const NowPlayingGlow = memo(function NowPlayingGlow() {
   );
 });
 
-export const NowPlayingBar = memo(function NowPlayingBar() {
+export const NowPlayingBar = memo(function NowPlayingBar({ tucked }: { tucked: boolean }) {
   const dockRef = useRef<HTMLDivElement | null>(null);
   const layoutMenu = useLayoutContextMenu('player');
 
@@ -92,7 +92,13 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
   }, []);
 
   return (
-    <div className="npb" data-ui="player" style={{ left: 0, right: 'var(--right-dock)' }}>
+    <div
+      className="npb"
+      data-tucked={tucked}
+      inert={tucked}
+      data-ui="player"
+      style={{ left: 0, right: 'var(--right-dock)' }}
+    >
       <NowPlayingGlow />
 
       <div

@@ -48,18 +48,15 @@ export const LibraryPage = memo(function LibraryPage() {
         onContextMenu={openLibraryMenu}
       >
         <div className="lib-inner">
-          <h1 className="soundcloud-title">{t('navLibrary')}</h1>
-          <LibraryTabs />
-          {!hasUser ? (
-            <ProfileGate />
+          {hasUser ? (
+            <ProfileScope id="library-masthead">
+              <SoundPrintMasthead />
+            </ProfileScope>
           ) : (
-            <>
-              <LibraryHubBody />
-              <ProfileScope id="library-masthead">
-                <SoundPrintMasthead />
-              </ProfileScope>
-            </>
+            <h1 className="soundcloud-title">{t('navLibrary')}</h1>
           )}
+          <LibraryTabs />
+          {hasUser ? <LibraryHubBody /> : <ProfileGate />}
         </div>
       </div>
     </ProfileScope>

@@ -1,18 +1,10 @@
 import { memo, useCallback, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { GenreShare } from '../core/gen/rpc';
-import { type MessageKey, useT } from '../i18n';
+import { useT } from '../i18n';
 import { SyncStatusChip } from '../sync';
-import { AudioLinesIcon, Avatar, ShuffleIcon } from '../ui';
+import { AudioLinesIcon, ShuffleIcon } from '../ui';
 import './SoundPrintMasthead.css';
-
-function greetingKey(): MessageKey {
-  const hour = new Date().getHours();
-  if (hour < 5) return 'libGreetNight';
-  if (hour < 12) return 'libGreetMorning';
-  if (hour < 18) return 'libGreetDay';
-  return 'libGreetEvening';
-}
 
 export const SoundprintBars = memo(function SoundprintBars({
   spectrum,
@@ -85,8 +77,6 @@ export const SoundprintBars = memo(function SoundprintBars({
 
 export const SoundPrintMasthead = memo(function SoundPrintMasthead() {
   const t = useT();
-  const username = useSlice('ui.library_layout', (l) => l?.username ?? '');
-  const avatarRaw = useSlice('ui.library_layout', (l) => l?.avatarRaw ?? null);
   const sound = useSlice('ui.library_hub', (h) => h?.soundprint);
   const genre = useSlice('ui.library_hub', (h) => h?.genre ?? null);
   const [busy, setBusy] = useState(false);
@@ -101,14 +91,8 @@ export const SoundPrintMasthead = memo(function SoundPrintMasthead() {
   return (
     <section id="soundprint" className="lib-masthead">
       <div className="lib-masthead__top">
-        <Avatar src={avatarRaw} alt={username} size={76} />
-        <div data-ui="greeting" className="lib-masthead__greet">
-          <p className="lib-masthead__eyebrow">{t('navLibrary')}</p>
-          <h1 className="lib-masthead__title">{t(greetingKey(), { name: username })}</h1>
-          <div style={{ marginTop: 10 }}>
-            <SyncStatusChip quietWhenSynced />
-          </div>
-        </div>
+        <h1 className="soundcloud-title">{t('navLibrary')}</h1>
+        <SyncStatusChip quietWhenSynced />
         <button type="button" disabled={busy} onClick={playSound} className="lib-masthead__cta">
           <ShuffleIcon size={17} />
           <span>{t('libPlayYourSound')}</span>

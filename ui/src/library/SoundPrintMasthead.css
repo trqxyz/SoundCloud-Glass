@@ -1,50 +1,22 @@
-.lib-masthead {
-  border-radius: 22px;
-  border: 1px solid var(--shell-line);
-  background: var(--ui-card-bg);
-  padding: 24px 28px;
-}
-
 .lib-masthead__top {
   display: flex;
+  gap: 16px;
   align-items: center;
-  gap: 20px;
   flex-wrap: wrap;
 }
-
-.lib-masthead__greet {
-  flex: 1;
-  min-width: 180px;
+.lib-masthead__top .soundcloud-title {
+  margin-right: auto;
 }
-
-.lib-masthead__eyebrow {
-  margin: 0 0 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ui-subtle);
-}
-
-.lib-masthead__title {
-  margin: 0;
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: var(--ui-text);
-}
-
 .lib-masthead__cta {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 44px;
+  height: 36px;
   padding: 0 20px 0 16px;
   border: 0;
   border-radius: 999px;
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
+  background: var(--shell-fill-hi);
+  color: rgb(var(--ink));
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -55,7 +27,7 @@
 }
 
 .lib-masthead__cta:hover {
-  background: var(--color-accent-hover);
+  background: rgb(var(--ink) / 0.16);
 }
 
 .lib-masthead__cta:active {
