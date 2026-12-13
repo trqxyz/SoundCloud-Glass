@@ -17,7 +17,6 @@ on:
         default: true
   push:
     tags:
-      - 'v*'
       - 'glass-v*'
 
 concurrency:
@@ -333,7 +332,7 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: [package, package-macos, flatpak]
-    if: ${{ always() && !cancelled() && needs.package.result == 'success' && needs.flatpak.result == 'success' && (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)) }}
+    if: ${{ always() && !cancelled() && needs.package.result == 'success' && needs.flatpak.result == 'success' && (needs.package-macos.result == 'success' || needs.package-macos.result == 'skipped') && (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -353,6 +352,15 @@ jobs:
           pattern: SoundCloud-Glass-*
           merge-multiple: true
           path: release-assets
+
+      - name: Sign and verify Arch packages
+        env:
+          RELEASE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
+        run: |
+          : "${RELEASE_KEY:?Missing release signing key}"
+          printf '%s\n' "$RELEASE_KEY" | gpg --batch --import
+          unset RELEASE_KEY
+          bash .github/scripts/sign-arch.sh release-assets
 
       - name: Generate latest.json updater manifest & SHA256SUMS
         env:
@@ -390,9 +398,8 @@ jobs:
   deploy-flatpak-pages:
     name: Publish Flatpak repository (GitHub Pages)
     needs: [flatpak, release]
-    if: ${{ startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish_release) }}
+    if: ${{ always() && !cancelled() && needs.release.result == 'success' && needs.flatpak.result == 'success' && !inputs.prerelease && !contains(github.ref_name, 'alpha') && !contains(github.ref_name, 'beta') && !contains(github.ref_name, 'rc') }}
     runs-on: ubuntu-24.04
-    continue-on-error: true
     permissions:
       pages: write
       id-token: write
