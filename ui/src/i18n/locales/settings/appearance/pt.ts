@@ -188,4 +188,8 @@ export const settingsAppearancePt = {
   apIconSynthwave: 'Synthwave',
   apIconCassette: 'Fita cassete',
   apIconClassic: 'Clássico',
+  apGlassTitle: 'Liquid Glass',
+  apGlassDesc: 'Layout inicial com disco de vinil ou capa em tela cheia',
+  apGlassVinyl: 'Vinyl Glass',
+  apGlassCinema: 'Cinema Glass',
 } as const;

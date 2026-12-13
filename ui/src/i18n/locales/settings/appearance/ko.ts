@@ -183,4 +183,8 @@ export const settingsAppearanceKo = {
   apIconSynthwave: '신스웨이브',
   apIconCassette: '카세트',
   apIconClassic: '클래식',
+  apGlassTitle: 'Liquid Glass',
+  apGlassDesc: '바이닐 또는 전체 화면 앨범 커버 홈 레이아웃',
+  apGlassVinyl: 'Vinyl Glass',
+  apGlassCinema: 'Cinema Glass',
 } as const;

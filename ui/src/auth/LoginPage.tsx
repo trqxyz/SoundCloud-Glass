@@ -4,6 +4,7 @@ import { ProfileScope } from '../core/profile';
 import { RecordDisc } from '../home/Record';
 import { useT } from '../i18n';
 import { navigate } from '../router';
+import { WindowControls } from '../shell/Titlebar';
 import {
   AlertCircleIcon,
   CheckIcon,
@@ -166,6 +167,9 @@ export const LoginPage = memo(function LoginPage() {
         onMouseDown={onDragDown}
         onDoubleClick={() => void rpc('window.toggle_maximize').catch(() => {})}
       />
+      <div className="au-win-bar">
+        <WindowControls />
+      </div>
       <div aria-hidden="true" className="glass-sleeve">
         <RecordDisc />
         <span />

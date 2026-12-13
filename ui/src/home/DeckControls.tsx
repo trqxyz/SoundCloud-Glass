@@ -1,4 +1,12 @@
-import { type MouseEventHandler, memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import {
+  type MouseEventHandler,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { rpc, useConnectionStatus, usePageVisible, useSlice } from '../core';
 import type { AbLoop } from '../core/gen/rpc';
 import { useT } from '../i18n';
@@ -7,6 +15,7 @@ import { Seek } from '../ui';
 import './DeckControls.css';
 
 const DECK_BARS = 156;
+let cachedDeckBars: { urn: string; bars: number[] } | null = null;
 
 type SeekTrack = {
   urn: string | null;
@@ -70,27 +79,29 @@ export const DeckSeek = memo(function DeckSeek() {
     samePlayback,
   );
   const visible = usePageVisible();
-  const barsRef = useRef<HTMLDivElement | null>(null);
-  const loadedUrnRef = useRef<string | null>(null);
+  const [loaded, setLoaded] = useState<{ urn: string; bars: number[] } | null>(() =>
+    track.urn && cachedDeckBars?.urn === track.urn ? cachedDeckBars : null,
+  );
+  const loadedUrnRef = useRef<string | null>(
+    track.urn && cachedDeckBars?.urn === track.urn ? track.urn : null,
+  );
   const fallback = useMemo(() => (track.urn ? fallbackBars(track.urn) : undefined), [track.urn]);
 
   useEffect(() => {
     const urn = track.urn;
     if (!visible || !urn || track.isLocal || loadedUrnRef.current === urn) return;
+    if (cachedDeckBars?.urn === urn) {
+      loadedUrnRef.current = urn;
+      setLoaded(cachedDeckBars);
+      return;
+    }
     let alive = true;
     void rpc('waveform.bars', { urn, count: DECK_BARS })
       .then((res) => {
-        if (!alive || !res || res.bars.length === 0) return;
-        loadedUrnRef.current = urn;
-        const container = barsRef.current;
-        if (!container) return;
-        const nodes = container.querySelectorAll<HTMLElement>('.ui-seek__bar');
-        const len = Math.min(nodes.length, res.bars.length);
-        for (let i = 0; i < len; i += 1) {
-          const h = res.bars[i] ?? 0.14;
-          const pct = Math.max(12, Math.min(100, Math.round(h * 100)));
-          const node = nodes[i];
-          if (node) node.style.height = `${pct}%`;
+        if (alive && res && res.bars.length > 0) {
+          cachedDeckBars = { urn, bars: res.bars };
+          loadedUrnRef.current = urn;
+          setLoaded(cachedDeckBars);
         }
       })
       .catch(() => {});
@@ -98,6 +109,8 @@ export const DeckSeek = memo(function DeckSeek() {
       alive = false;
     };
   }, [track.urn, track.isLocal, visible]);
+
+  const bars = track.urn && loaded?.urn === track.urn ? loaded.bars : fallback;
 
   const onSeek = useCallback((pos: number) => {
     void rpc('player.seek', { pos }).catch(() => {});
@@ -108,8 +121,7 @@ export const DeckSeek = memo(function DeckSeek() {
     <div data-ui="deck-seek" className="dk-seek">
       <Seek
         variant="waveform"
-        bars={fallback}
-        barsRef={barsRef}
+        bars={bars}
         liveClock
         playing={playback.playing}
         durationSec={track.durationSec}

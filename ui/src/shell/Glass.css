@@ -1,24 +1,35 @@
 /* Glass surfaces share a thin lit edge. Use the scheme's paper for legibility. */
 .sh-app[data-glass] {
-  --lens: cubic-bezier(0.18, 0.82, 0.23, 1);
+  --titlebar-height: 64px;
+  --lens: cubic-bezier(0.22, 1, 0.36, 1);
   --frost: blur(24px) saturate(135%);
   --film:
-    linear-gradient(145deg, rgb(var(--ink) / 0.09), transparent 42%, rgb(var(--ink) / 0.028)),
-    rgb(var(--paper) / 0.52);
-  --rim:
-    inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(255 255 255 / 0.06),
-    0 12px 36px rgb(0 0 0 / 0.14);
-  --shell-line: rgb(var(--ink) / 0.105);
-  --shell-fill: rgb(var(--ink) / 0.065);
-  --shell-fill-hi: rgb(var(--ink) / 0.12);
-  --color-text-secondary: rgb(var(--ink) / 0.7);
+    linear-gradient(145deg, rgb(var(--ink) / 0.07), transparent 44%, rgb(var(--ink) / 0.024)),
+    rgb(var(--paper) / 0.56);
+  --rim: inset 0 1px 0 rgb(255 255 255 / 0.11), 0 12px 32px rgb(0 0 0 / 0.22);
+  --shell-line: rgb(var(--ink) / 0.085);
+  --shell-fill: rgb(var(--ink) / 0.055);
+  --shell-fill-hi: rgb(var(--ink) / 0.1);
+  --color-text-secondary: rgb(var(--ink) / 0.72);
   --color-text-tertiary: rgb(var(--ink) / 0.54);
   letter-spacing: normal;
 }
+[data-scheme="white"] .sh-app[data-glass] {
+  --film: linear-gradient(145deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.62));
+  --rim: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 8px 24px rgb(0 0 0 / 0.08);
+  --shell-line: rgb(var(--ink) / 0.09);
+  --shell-fill: rgb(var(--ink) / 0.045);
+  --shell-fill-hi: rgb(var(--ink) / 0.085);
+  --color-text-secondary: rgb(var(--ink) / 0.68);
+  --color-text-tertiary: rgb(var(--ink) / 0.52);
+}
 .sh-app[data-glass="cinema"] {
   --film:
-    linear-gradient(130deg, rgb(var(--ink) / 0.11), transparent 50%, rgb(var(--ink) / 0.05)),
-    rgb(var(--paper) / 0.42);
+    linear-gradient(130deg, rgb(var(--ink) / 0.09), transparent 50%, rgb(var(--ink) / 0.04)),
+    rgb(var(--paper) / 0.48);
+}
+[data-scheme="white"] .sh-app[data-glass="cinema"] {
+  --film: linear-gradient(135deg, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.68));
 }
 .glass-stage,
 .glass-art,
@@ -31,41 +42,59 @@
 }
 .glass-stage {
   overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
   background: center / cover url("../assets/night-road.png");
 }
 .glass-art {
   object-fit: cover;
   opacity: 0;
-  transition: opacity 0.65s var(--lens);
+  transition: opacity 420ms var(--lens);
 }
 .glass-art[data-ready] {
   opacity: 1;
 }
 .glass-stage::after {
   content: "";
-  background: linear-gradient(180deg, rgb(var(--paper) / 0.6), rgb(var(--paper) / 0.88));
+  background: linear-gradient(180deg, rgb(var(--paper) / 0.62), rgb(var(--paper) / 0.9));
 }
 [data-glass="vinyl"] .glass-stage,
 .sh-app:where([data-home="false"]:not(:has(.au-page))) .glass-stage {
   filter: blur(52px) saturate(0.85);
-  transform: scale(1.15);
+  transform: scale(1.15) translateZ(0);
 }
 [data-glass="cinema"][data-home="true"] .glass-stage::after,
 [data-glass="cinema"]:has(.au-page) .glass-stage::after {
   background:
-    linear-gradient(90deg, rgb(var(--paper) / 0.84), transparent 78%),
-    linear-gradient(rgb(var(--paper) / 0.52), transparent 38%, rgb(var(--paper) / 0.9));
+    radial-gradient(90% 80% at 18% 68%, rgb(var(--paper) / 0.78), transparent 72%),
+    linear-gradient(
+      90deg,
+      rgb(var(--paper) / 0.86) 0%,
+      rgb(var(--paper) / 0.48) 52%,
+      transparent 82%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(var(--paper) / 0.46) 0%,
+      rgb(var(--paper) / 0.14) 36%,
+      rgb(var(--paper) / 0.86) 76%,
+      rgb(var(--paper) / 0.96) 100%
+    );
 }
 [data-glass] .sh-row {
   color: rgb(var(--ink) / 0.74);
   font-size: 14px;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 [data-glass] .sh-row[aria-current="page"] {
-  background: rgb(var(--ink) / 0.13);
+  background: rgb(var(--ink) / 0.11);
   color: rgb(var(--ink));
-  border-color: rgb(var(--ink) / 0.12);
+  border-color: var(--shell-line);
   box-shadow: inset 0 1px rgb(255 255 255 / 0.1);
+}
+[data-scheme="white"] [data-glass] .sh-row[aria-current="page"] {
+  background: rgb(var(--ink) / 0.08);
+  box-shadow: none;
 }
 [data-glass] .sh-row[aria-current="page"]::before {
   display: none;
@@ -76,14 +105,17 @@
   font-size: 13px;
   color: var(--color-text-secondary);
 }
-[data-glass] :is(.set-panel, .npb-glass, .ui-modal) {
-  border-radius: 24px;
+[data-glass] :is(.npb-glass, .ui-modal) {
+  border-radius: 20px;
 }
 [data-glass] .set-panel {
-  background: rgb(var(--ink) / 0.042);
+  background: rgb(var(--ink) / 0.036);
   box-shadow: none;
-  border: 0;
+  border: 1px solid var(--shell-line);
   border-radius: 16px;
+}
+[data-scheme="white"] [data-glass] .set-panel {
+  background: rgb(var(--surface) / 0.78);
 }
 [data-glass] .set-header__icon,
 [data-glass] .set-panel .set-card-icon {
@@ -266,7 +298,7 @@
   background:
     linear-gradient(
       90deg,
-      #ff630f 0 8%,
+      var(--color-accent) 0 8%,
       transparent 8% 15%,
       #ffffff5c 15% 48%,
       transparent 48% 55%,
@@ -280,8 +312,8 @@
   background:
     linear-gradient(#fff9, #fff9) right 8% / 70% 9% no-repeat,
     linear-gradient(#fff6, #fff6) 52% 29% / 45% 6% no-repeat,
-    repeating-linear-gradient(90deg, #ff711f 0 2px, transparent 2px 4px) left 84% / 34% 35%
-    no-repeat,
+    repeating-linear-gradient(90deg, var(--color-accent) 0 2px, transparent 2px 4px) left 84% / 34%
+    35% no-repeat,
     repeating-linear-gradient(90deg, #fff9 0 2px, transparent 2px 4px) right 84% / 66% 35% no-repeat;
 }
 .glass-preview i:nth-child(2)::before {
@@ -292,7 +324,7 @@
   width: 18%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #ff630f;
+  background: var(--color-accent);
 }
 .glass-preview::before {
   content: "";
@@ -303,36 +335,36 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background:
-    radial-gradient(circle, #ff6100 22%, transparent 23%),
+    radial-gradient(circle, var(--color-accent) 22%, transparent 23%),
     conic-gradient(#060606, #585865, #060607 32%, #232326, #070707);
 }
 .glass-preview.wide::before {
   display: none;
 }
-.glass-preview i:last-child,
+.glass-preview i:nth-child(3),
 div.glass-sleeve > span:last-child {
   background: url("../assets/night-road.png") right center / cover;
   aspect-ratio: 1;
   box-shadow: 2px 4px 12px #0006;
 }
-.glass-preview i:last-child {
+.glass-preview i:nth-child(3) {
   height: 50%;
   right: 17%;
   top: 26%;
   border-radius: 4px;
 }
-.glass-preview.wide i:last-child {
-  height: 26%;
-  right: 8%;
-  top: 50%;
+.glass-preview.wide i:nth-child(2) {
+  inset: 38% 36% 24% 6%;
 }
 .glass-preview::after {
   content: "";
   position: absolute;
-  inset: 83% 12% 5%;
-  background: #ffffff24;
-  box-shadow: inset 0 1px #ffffff40;
-  border-radius: 20px;
+  inset: 84% 6% 6%;
+  background:
+    linear-gradient(#ffffff28, #ffffff28) left center / 28% 55% no-repeat,
+    linear-gradient(#ffffff20, #ffffff20) 48% center / 28% 55% no-repeat,
+    linear-gradient(#ffffff18, #ffffff18) right center / 28% 55% no-repeat;
+  border-radius: 4px;
 }
 [data-glass] .au-page {
   background: transparent;
@@ -370,34 +402,15 @@ div.glass-sleeve > span:last-child {
     justify-content: center;
     padding: 16px;
   }
-  [data-glass] .sh-titlebar {
-    gap: 8px;
-    padding: 0 8px;
-  }
-  [data-glass] .sh-win-btn {
-    width: 28px;
-  }
-  [data-glass] .sh-nav-btns {
-    gap: 2px;
-  }
-}
-@media (max-width: 700px) {
-  [data-glass] .sh-nav-btns,
-  .sh-app .sh-brand__name {
-    display: none;
-  }
-  [data-glass] .sh-titlebar__right {
-    gap: 4px;
-  }
 }
 [data-glass] :is(button, a):focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 @keyframes sleeve-in {
   from {
     opacity: 0.2;
-    transform: rotateY(-12deg) translate3d(-4px, 4px, 0);
+    transform: rotateY(-8deg) translate3d(-4px, 4px, 0);
   }
   to {
     opacity: 1;
@@ -407,17 +420,20 @@ div.glass-sleeve > span:last-child {
 @keyframes lens-in {
   from {
     opacity: 0.25;
-    transform: translateY(6px) scale(0.985);
+    transform: translateY(6px) scale(0.99);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-perf="light"]) [data-glass] .dk-cover {
-    animation: sleeve-in 0.54s var(--lens);
+    animation: sleeve-in 420ms var(--lens);
   }
   html:not([data-perf="light"])
     [data-glass]
-    :is(.glass-picker, .au-body, .ui-menu, .ui-modal, .sc-feature, .npb-play svg) {
-    animation: lens-in 0.34s var(--lens);
+    :is(.glass-picker, .au-body, .ui-menu, .ui-modal, .sc-feature) {
+    animation: lens-in 260ms var(--lens);
+  }
+  html:not([data-perf="light"]) [data-glass] .npb-play svg {
+    animation: lens-in 160ms var(--lens);
   }
 }
 html[data-perf="light"] .sh-app[data-glass] {
@@ -438,10 +454,10 @@ html[data-perf="light"] .sh-app .glass-stage {
   outline-offset: 2px;
 }
 [data-glass] .sh-titlebar {
-  height: 64px;
+  height: var(--titlebar-height);
   gap: 16px;
   padding: 0 20px;
-  background: rgb(var(--paper) / 0.76);
+  background: rgb(var(--paper) / 0.78);
   backdrop-filter: var(--frost);
 }
 .soundcloud-logo {
@@ -454,10 +470,10 @@ html[data-perf="light"] .sh-app .glass-stage {
   cursor: pointer;
 }
 .soundcloud-logo .sc-mark {
-  width: 54px;
+  width: 52px;
 }
 [data-glass] .sh-titlebar__center {
-  gap: clamp(12px, 2vw, 32px);
+  gap: clamp(12px, 2vw, 28px);
   justify-content: start;
   align-items: center;
 }
@@ -465,13 +481,13 @@ html[data-perf="light"] .sh-app .glass-stage {
 .soundcloud-tabs {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.6vw, 28px);
+  gap: clamp(12px, 1.6vw, 24px);
   overflow-x: auto;
   scrollbar-width: none;
 }
 .soundcloud-nav {
   flex: none;
-  max-width: 63%;
+  max-width: 65%;
 }
 .soundcloud-nav a,
 .soundcloud-tabs a,
@@ -487,7 +503,7 @@ html[data-perf="light"] .sh-app .glass-stage {
   white-space: nowrap;
   text-decoration: none;
   font-weight: 500;
-  font-size: 15px;
+  font-size: 14px;
   letter-spacing: 0;
   color: var(--color-text-secondary);
   background: none;
@@ -495,13 +511,20 @@ html[data-perf="light"] .sh-app .glass-stage {
   border-radius: 0;
   box-shadow: none;
   padding: 0;
-  transition: color 0.2s var(--lens);
+  transition: color 160ms var(--lens);
 }
 .soundcloud-nav a {
-  height: 64px;
+  height: var(--titlebar-height);
 }
 .soundcloud-nav a svg {
   display: none;
+}
+.soundcloud-nav a .sh-badge-dot {
+  position: static;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  margin-left: -2px;
 }
 .soundcloud-nav a::after,
 .soundcloud-tabs a::after,
@@ -511,10 +534,10 @@ html[data-perf="light"] .sh-app .glass-stage {
   position: absolute;
   bottom: 0;
   inset-inline: 0;
-  height: 3px;
+  height: 2px;
   background: var(--color-accent);
   transform: scaleX(0);
-  transition: transform 0.32s var(--lens);
+  transition: transform 240ms var(--lens);
 }
 :is(.soundcloud-nav, .soundcloud-tabs) a:is([aria-current="page"], :hover),
 [data-glass] :is(.hs-tab, .sr-pill-seg):is([aria-selected="true"], :hover) {
@@ -526,18 +549,18 @@ html[data-perf="light"] .sh-app .glass-stage {
   transform: scaleX(1);
 }
 [data-glass] .sh-search {
-  min-width: 96px;
-  max-width: none;
+  min-width: 140px;
+  max-width: 440px;
   flex: 1;
 }
 [data-glass] .sh-search__box {
-  height: 38px;
-  border-radius: 20px;
-  background: rgb(var(--ink) / 0.085);
+  height: 36px;
+  border-radius: 10px;
+  background: rgb(var(--ink) / 0.065);
   border: 1px solid var(--shell-line);
 }
 [data-glass] .sh-search__box:focus-within {
-  border-color: rgb(var(--ink) / 0.52);
+  border-color: rgb(var(--ink) / 0.36);
 }
 [data-glass] .sh-titlebar .shell-btn {
   background: none;
@@ -553,20 +576,23 @@ html[data-perf="light"] .sh-app .glass-stage {
   inset: 0;
   z-index: 55;
   border: 0;
-  background: #0004;
+  background: rgb(0 0 0 / 0.36);
+}
+[data-scheme="white"] .drawer-scrim {
+  background: rgb(23 23 23 / 0.22);
 }
 [data-glass] .sh-sidebar {
   position: absolute;
   inset: 8px auto auto 12px;
-  width: 244px;
+  width: 248px;
   height: min(640px, 100% - 24px);
   z-index: 56;
-  border-radius: 20px;
-  animation: lens-in 0.24s var(--lens);
+  border-radius: 16px;
+  animation: lens-in 200ms var(--lens);
 }
 [data-glass] :is(.sh-sidebar, .ui-modal, .ui-menu, .npb-glass) {
   background: var(--film);
-  background-color: rgb(var(--surface) / 0.86);
+  background-color: rgb(var(--surface) / 0.88);
   border: 1px solid var(--shell-line);
   box-shadow: var(--rim);
   backdrop-filter: var(--frost);
@@ -575,23 +601,24 @@ html[data-perf="light"] .sh-app .glass-stage {
   max-width: 1440px;
 }
 [data-glass] .npb-glass {
-  border-radius: 24px;
+  border-radius: 20px;
 }
 [data-glass] .npb-play,
 [data-glass] .ui-card__play {
-  background: #ff5a08;
-  color: #151210;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
   box-shadow: none;
   border: none;
   transition:
-    transform 0.22s var(--lens),
-    background-color 0.2s var(--lens);
+    transform 140ms var(--lens),
+    background-color 160ms var(--lens);
 }
-[data-glass] .npb-play:hover {
-  background: #ff7733;
+[data-glass] .npb-play:hover,
+[data-glass] .ui-card__play:hover {
+  background: var(--color-accent-hover);
 }
 [data-glass] :is(.npb-play, .npb-btn, .soundcloud-logo):active {
-  transform: scale(0.94);
+  transform: scale(0.97);
 }
 [data-glass] .sh-main:not(.is-moments) {
   scrollbar-gutter: stable;
@@ -674,7 +701,7 @@ html[data-perf="light"] .sh-app .glass-stage {
 [data-glass] .sr-ticker__track {
   animation: none;
 }
-@media (max-width: 1350px) {
+@media (max-width: 1120px) {
   .soundcloud-nav a svg {
     display: block;
   }
@@ -684,26 +711,33 @@ html[data-perf="light"] .sh-app .glass-stage {
   .soundcloud-nav a {
     width: 36px;
   }
+  .soundcloud-nav a .sh-badge-dot {
+    position: absolute;
+    top: 16px;
+    right: 4px;
+    margin: 0;
+  }
   .soundcloud-nav {
     gap: 4px;
   }
 }
-@media (max-width: 1020px) {
+@media (max-width: 960px) {
   [data-glass] .sh-titlebar {
     gap: 8px;
-    padding: 0 8px;
+    padding: 0 12px;
   }
   [data-glass] .sh-win-btn {
-    width: 28px;
+    width: 32px;
   }
-  [data-glass] .sh-nav-btns {
+  [data-glass] .sh-nav-btns,
+  .sh-app .sh-brand__name {
     display: none;
   }
   [data-glass] .sh-titlebar__right {
     gap: 4px;
   }
 }
-@media (max-width: 840px) {
+@media (max-width: 800px) {
   .soundcloud-nav {
     display: none;
   }
@@ -772,7 +806,7 @@ html[data-perf="light"] .sh-app .glass-stage {
 }
 [data-glass] .ui-menu__item {
   font-size: 14px;
-  min-height: 34px;
+  min-height: 36px;
 }
 [data-glass] .ui-menu__item:hover:not(:disabled) {
   background: var(--shell-fill-hi);
@@ -796,12 +830,12 @@ html[data-perf="light"] .sh-app .glass-stage {
 }
 [data-glass] .sc-feature .dk-frame__inner {
   transform-style: preserve-3d;
-  transform: rotateY(-3deg);
-  transition: transform 0.48s var(--lens);
+  transform: rotateY(-2deg);
+  transition: transform 280ms var(--lens);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   [data-glass] .sc-feature .dk-frame:hover .dk-frame__inner {
-    transform: rotateY(-8deg) rotateX(3deg);
+    transform: rotateY(-4deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {

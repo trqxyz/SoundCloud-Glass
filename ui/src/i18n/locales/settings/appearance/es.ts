@@ -187,4 +187,8 @@ export const settingsAppearanceEs = {
   apIconSynthwave: 'Synthwave',
   apIconCassette: 'Casete',
   apIconClassic: 'Clásico',
+  apGlassTitle: 'Liquid Glass',
+  apGlassDesc: 'Diseño de inicio con vinilo o portada a pantalla completa',
+  apGlassVinyl: 'Vinyl Glass',
+  apGlassCinema: 'Cinema Glass',
 } as const;

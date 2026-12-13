@@ -184,4 +184,8 @@ export const settingsAppearanceTr = {
   apIconSynthwave: 'Synthwave',
   apIconCassette: 'Kaset',
   apIconClassic: 'Klasik',
+  apGlassTitle: 'Liquid Glass',
+  apGlassDesc: 'Plak veya tam ekran kapak görselli ana ekran düzeni',
+  apGlassVinyl: 'Vinyl Glass',
+  apGlassCinema: 'Cinema Glass',
 } as const;

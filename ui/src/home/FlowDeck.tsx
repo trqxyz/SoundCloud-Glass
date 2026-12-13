@@ -15,6 +15,7 @@ import './FlowDeck.css';
 export const FlowDeck = memo(function FlowDeck() {
   const authenticated = useSlice('ui.home_layout', (l) => l?.authenticated ?? false);
   const hasTrack = useSlice('ui.player_track', (v) => Boolean(v?.urn));
+  const cinema = useSlice('settings.desktop', (s) => s?.cinemaGlass ?? false);
   const layoutMenu = useLayoutContextMenu('deck');
   if (!authenticated) return null;
   return (
@@ -34,7 +35,7 @@ export const FlowDeck = memo(function FlowDeck() {
                 <DeckSeek />
                 <DeckControls onContextMenu={layoutMenu.onContextMenu} />
               </div>
-              <DeckCover />
+              {!cinema && <DeckCover />}
             </PlayerZoneBoard>
           ) : (
             <DeckIdle />

@@ -9,10 +9,14 @@
   align-items: center;
   gap: 4%;
   min-height: clamp(328px, 42vh, 520px);
-  padding: clamp(24px, 3.2cqw, 56px);
+  padding: clamp(24px, 3.2cqw, 48px);
   border-radius: 16px;
-  background: linear-gradient(108deg, rgb(var(--surface-hi) / 0.86), rgb(var(--surface-hi) / 0.38));
+  border: 1px solid var(--shell-line);
+  background: linear-gradient(108deg, rgb(var(--surface-hi) / 0.84), rgb(var(--surface-hi) / 0.4));
   isolation: isolate;
+}
+[data-scheme="white"] .sc-feature {
+  background: linear-gradient(108deg, rgb(var(--surface) / 0.86), rgb(var(--surface) / 0.62));
 }
 .sc-recording {
   min-width: 0;
@@ -103,7 +107,7 @@
   justify-self: start;
   margin: 0;
   background: var(--color-accent);
-  color: #151210;
+  color: var(--color-accent-contrast);
   border: 0;
 }
 .sc-feature .dk-seek__capsule.ui-seek--waveform {
@@ -154,7 +158,7 @@
 .sc-feature .dk-controls .npb-btn {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: none;
   background: none;
 }
@@ -188,7 +192,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px 16px;
-  max-height: 346px;
+  max-height: 352px;
   height: auto;
   overflow: auto;
   mask-image: none;
@@ -218,16 +222,16 @@
 .dk-upnext {
   min-width: 0;
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 .dk-upnext__list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
-  max-height: 366px;
+  max-height: 368px;
   overflow: auto;
   scrollbar-width: thin;
   overscroll-behavior: contain;
@@ -235,29 +239,58 @@
 .dk-upnext__empty {
   color: var(--color-text-secondary);
 }
+.dk-upnext__more-item {
+  display: flex;
+  align-items: stretch;
+}
+.dk-upnext__more {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 16px;
+  border: 1px solid var(--shell-line);
+  border-radius: 10px;
+  background: var(--shell-fill);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--lens),
+    color 160ms var(--lens),
+    border-color 160ms var(--lens);
+}
+.dk-upnext__more:hover {
+  background: var(--shell-fill-hi);
+  color: rgb(var(--ink));
+}
 .sc-upcoming .dk-lyric-inline {
   display: block;
 }
 [data-glass="cinema"] .sc-feature {
   background: none;
-  min-height: clamp(380px, 54vh, 700px);
-  grid-template-columns: minmax(0, 1fr) 25%;
+  border-color: transparent;
+  min-height: clamp(360px, 50vh, 620px);
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline: 0;
 }
 [data-glass="cinema"] .sc-recording {
   align-self: end;
-}
-[data-glass="cinema"] .sc-feature .dk-frame {
-  width: 60%;
-  align-self: end;
-  justify-self: end;
+  width: 100%;
+  max-width: 760px;
 }
 [data-glass="cinema"] .sc-feature .dk-controls {
   background: var(--film);
   backdrop-filter: var(--frost);
-  border: 1px solid var(--shell-line-hi);
+  border: 1px solid var(--shell-line);
   box-shadow: var(--rim);
-  padding: 8px 16px;
-  border-radius: 28px;
+  padding: 8px 12px;
+  border-radius: 14px;
   width: fit-content;
   max-width: 100%;
 }
@@ -324,11 +357,6 @@
   .fl-deck .sc-feature .dk-idle .dk-frame {
     width: 65%;
     margin: 0;
-  }
-
-  [data-glass="cinema"] .fl-deck .sc-feature > .dk-frame {
-    align-self: start;
-    width: 140px;
   }
   .sc-browse {
     grid-template-columns: minmax(0, 1fr);

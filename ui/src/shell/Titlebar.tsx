@@ -135,7 +135,7 @@ const SchemeToggle = memo(function SchemeToggle() {
   );
 });
 
-const WindowControls = memo(function WindowControls() {
+export const WindowControls = memo(function WindowControls() {
   const t = useT();
   const fullscreen = useSlice('window.state', (w) => w?.fullscreen ?? false);
 

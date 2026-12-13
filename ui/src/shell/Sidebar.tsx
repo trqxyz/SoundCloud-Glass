@@ -147,6 +147,8 @@ export const MainNav = memo(function MainNav() {
             <NavLink aria-label={t(item.label)} key={id} to={item.to} title={t(item.label)}>
               {item.icon}
               <span>{t(item.label)}</span>
+              {id === 'chats' && <ChatNavBadge collapsed />}
+              {id === 'library' && <LibraryNavBadge collapsed />}
             </NavLink>
           ) : null;
         })}

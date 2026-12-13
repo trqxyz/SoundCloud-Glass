@@ -183,4 +183,8 @@ export const settingsAppearanceEn = {
   apIconSynthwave: 'Synthwave',
   apIconCassette: 'Cassette',
   apIconClassic: 'Classic',
+  apGlassTitle: 'Liquid Glass',
+  apGlassDesc: 'Home screen layout for Vinyl and Cinema listening modes',
+  apGlassVinyl: 'Vinyl Glass',
+  apGlassCinema: 'Cinema Glass',
 } as const;

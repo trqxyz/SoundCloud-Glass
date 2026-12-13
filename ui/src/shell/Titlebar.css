@@ -1,7 +1,7 @@
 .sh-titlebar {
   position: relative;
   z-index: 50;
-  height: 56px;
+  height: var(--titlebar-height);
   padding: 0 12px;
   display: flex;
   align-items: center;

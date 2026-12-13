@@ -6,6 +6,7 @@ import { openTrackMenu } from '../menu';
 import { formatTime, imageProxyUrl, TrackRating, TrackRow, VirtualList } from '../ui';
 
 const EMPTY_ITEMS: HomeUpNextItem[] = [];
+const CINEMA_LIMIT = 24;
 
 const UpNextRow = memo(function UpNextRow({
   item,
@@ -49,6 +50,8 @@ export const DeckAside = memo(function DeckAside() {
     (item: HomeUpNextItem) => <UpNextRow item={item} asListItem={false} />,
     [],
   );
+  const visibleItems = cinema && items.length > CINEMA_LIMIT ? items.slice(0, CINEMA_LIMIT) : items;
+  const remaining = items.length - visibleItems.length;
 
   return (
     <section data-ui="up-next" aria-label={t('homeUpNext')} className="dk-upnext">
@@ -57,7 +60,7 @@ export const DeckAside = memo(function DeckAside() {
         <VirtualList
           items={items}
           rowHeight={66}
-          gap={9}
+          gap={8}
           overscan={2}
           initialCount={7}
           getKey={getKey}
@@ -65,10 +68,22 @@ export const DeckAside = memo(function DeckAside() {
           className="dk-upnext__list is-scroll"
         />
       ) : (
-        <ul className={items.length > 3 ? 'dk-upnext__list is-scroll' : 'dk-upnext__list'}>
-          {items.map((item) => (
+        <ul className={visibleItems.length > 3 ? 'dk-upnext__list is-scroll' : 'dk-upnext__list'}>
+          {visibleItems.map((item) => (
             <UpNextRow key={`${item.queueIndex}:${item.urn}`} item={item} />
           ))}
+          {remaining > 0 && (
+            <li className="wv-item dk-upnext__more-item">
+              <button
+                type="button"
+                className="dk-upnext__more"
+                onClick={() => void rpc('ui.toggle_queue').catch(() => {})}
+              >
+                <span>+{remaining}</span>
+                <span>{t('queue')}</span>
+              </button>
+            </li>
+          )}
           {items.length === 0 && <li className="dk-upnext__empty">{t('homeEmptyQueue')}</li>}
         </ul>
       )}

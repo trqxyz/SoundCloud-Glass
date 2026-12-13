@@ -1,12 +1,22 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createUiVite } from './harness.mjs';
+import { createUiVite, uiPath } from './harness.mjs';
 
 let vite;
+let store;
+let version = 1;
+
+function setSlice(key, value) {
+  version += 1;
+  store.apply({ key, version, value });
+}
+
 before(async () => {
   vite = await createUiVite();
+  store = await vite.ssrLoadModule('/src/core/store.ts');
 });
 after(async () => {
   await vite.close();
@@ -14,12 +24,54 @@ after(async () => {
 
 test('Glass picker follows the saved setting and defaults to Vinyl', async () => {
   const { GlassCard } = await vite.ssrLoadModule('/src/settings/appearance/GlassCard.tsx');
-  const store = await vite.ssrLoadModule('/src/core/store.ts');
   const render = () => renderToStaticMarkup(createElement(GlassCard));
   const states = () => [...render().matchAll(/aria-pressed="(true|false)"/g)].map((m) => m[1]);
   assert.deepEqual(states(), ['true', 'false']);
-  store.apply({ key: 'settings.desktop', version: 1, value: { cinemaGlass: true } });
+  setSlice('settings.desktop', { cinemaGlass: true });
   assert.deepEqual(states(), ['false', 'true']);
+
+  const cardSource = readFileSync(uiPath('src/settings/appearance/GlassCard.tsx'), 'utf8');
+  assert.doesNotMatch(cardSource, /scheme:\s*'dark'/);
+});
+
+test('Cinema Glass omits the duplicate small cover while Vinyl Glass keeps it', async () => {
+  const { FlowDeck } = await vite.ssrLoadModule('/src/home/FlowDeck.tsx');
+  setSlice('ui.home_layout', { authenticated: true, blocks: ['river'] });
+  setSlice('ui.player_track', {
+    urn: 'soundcloud:tracks:42',
+    title: 'Nightcall',
+    artist: 'Kavinsky',
+    coverRaw: 'https://i1.sndcdn.com/artworks-test-t500x500.jpg',
+    durationMs: 258000,
+    isLocal: false,
+  });
+
+  setSlice('settings.desktop', { cinemaGlass: false });
+  const vinylHtml = renderToStaticMarkup(createElement(FlowDeck));
+  assert.match(vinylHtml, /data-ui="deck-cover"/);
+
+  setSlice('settings.desktop', { cinemaGlass: true });
+  const cinemaHtml = renderToStaticMarkup(createElement(FlowDeck));
+  assert.doesNotMatch(cinemaHtml, /data-ui="deck-cover"/);
+});
+
+test('LoginPage renders window controls for frameless windows', async () => {
+  const { LoginPage } = await vite.ssrLoadModule('/src/auth/LoginPage.tsx');
+  const html = renderToStaticMarkup(createElement(LoginPage));
+  assert.match(html, /data-ui="window-controls"/);
+});
+
+test('Glass CSS uses accent tokens, --titlebar-height, and no prefixed backdrop-filter', () => {
+  const glassCss = readFileSync(uiPath('src/shell/Glass.css'), 'utf8');
+  const deckCss = readFileSync(uiPath('src/home/FlowDeck.css'), 'utf8');
+  const tokensCss = readFileSync(uiPath('src/ui/tokens.css'), 'utf8');
+
+  assert.doesNotMatch(glassCss, /-webkit-backdrop-filter/);
+  assert.doesNotMatch(deckCss, /-webkit-backdrop-filter/);
+  assert.doesNotMatch(glassCss, /#ff5a08|#ff7733|#151210/i);
+  assert.doesNotMatch(deckCss, /#151210/i);
+  assert.match(tokensCss, /--titlebar-height:\s*56px/);
+  assert.match(glassCss, /--titlebar-height:\s*64px/);
 });
 
 test('Legacy billing links return to music', async () => {

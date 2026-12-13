@@ -1,36 +1,46 @@
 import { rpc, useSlice } from '../../core';
+import { useT } from '../../i18n';
 import { CheckIcon, PaletteIcon } from '../../ui';
 import { SettingsCard } from '../primitives';
 
 export function GlassCard() {
+  const t = useT();
   const cinema = useSlice('settings.desktop', (s) => s?.cinemaGlass ?? false);
+  const modes = [
+    { id: 'vinyl', cinema: false, label: t('apGlassVinyl') },
+    { id: 'cinema', cinema: true, label: t('apGlassCinema') },
+  ] as const;
+
   return (
-    <SettingsCard title="Liquid Glass" icon={<PaletteIcon size={17} />}>
+    <SettingsCard
+      title={t('apGlassTitle')}
+      desc={t('apGlassDesc')}
+      icon={<PaletteIcon size={17} />}
+    >
       <div className="glass-picker">
-        {(['Vinyl', 'Cinema'] as const).map((name) => {
-          const selected = cinema === (name === 'Cinema');
+        {modes.map((mode) => {
+          const selected = cinema === mode.cinema;
           return (
             <button
-              key={name}
+              key={mode.id}
               type="button"
               aria-pressed={selected}
               onClick={() =>
                 void rpc('settings.desktop_patch', {
-                  cinemaGlass: name === 'Cinema',
-                  scheme: 'dark',
+                  cinemaGlass: mode.cinema,
                 }).catch(() => {})
               }
             >
               <span
                 aria-hidden="true"
-                className={name === 'Cinema' ? 'glass-preview wide' : 'glass-preview'}
+                className={mode.cinema ? 'glass-preview wide' : 'glass-preview'}
               >
                 <i />
                 <i />
-                <i />
+                {!mode.cinema && <i />}
               </span>
               <span>
-                {name} Glass {selected && <CheckIcon size={16} />}
+                {mode.label} {selected && <CheckIcon size={16} />}
               </span>
             </button>
           );

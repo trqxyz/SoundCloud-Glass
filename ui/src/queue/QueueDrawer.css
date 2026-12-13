@@ -39,7 +39,7 @@ html[data-perf="light"] [data-ui="app"][data-wall] {
 .q-panel {
   container: queue / size;
   position: fixed;
-  top: 64px;
+  top: calc(var(--titlebar-height) + 8px);
   right: calc(var(--chat-float) + 8px);
   bottom: calc(var(--dock-height) + 8px);
   width: min(clamp(360px, 25vw, 420px), calc(100vw - var(--chat-float) - 16px));
@@ -54,7 +54,7 @@ html[data-perf="light"] [data-ui="app"][data-wall] {
 }
 
 .q-panel[data-beside="true"] {
-  top: 56px;
+  top: var(--titlebar-height);
   right: var(--chat-dock);
   bottom: 0;
   width: 380px;

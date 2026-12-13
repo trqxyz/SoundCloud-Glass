@@ -123,7 +123,47 @@ export const AppShell = memo(function AppShell() {
   const onHome = /^\/home\/?$/.test(pathname) && deckVisible && authenticated;
   const onMoments = /^\/moments\/?$/.test(pathname);
   const hasTrack = useSlice('player.now', (n) => Boolean(n?.track));
-  const hideNowPlaying = (onHome || onMoments) && !hasTrack;
+  const [heroVisible, setHeroVisible] = useState(true);
+  const mainRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!onHome || !hasTrack) {
+      setHeroVisible(true);
+      return;
+    }
+    const main = mainRef.current;
+    if (!main || typeof IntersectionObserver === 'undefined') return;
+    let observer: IntersectionObserver | null = null;
+    const attach = () => {
+      const hero = main.querySelector('.sc-feature');
+      if (!hero) return false;
+      observer?.disconnect();
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (entry) setHeroVisible(entry.isIntersecting);
+        },
+        { root: main, threshold: 0.12 },
+      );
+      observer.observe(hero);
+      return true;
+    };
+    if (!attach()) {
+      const mo = new MutationObserver(() => {
+        if (attach()) mo.disconnect();
+      });
+      mo.observe(main, { childList: true, subtree: true });
+      return () => {
+        mo.disconnect();
+        observer?.disconnect();
+      };
+    }
+    return () => {
+      observer?.disconnect();
+    };
+  }, [onHome, hasTrack]);
+
+  const hideNowPlaying = onHome ? !hasTrack || heroVisible : onMoments && !hasTrack;
   const isChats = /^\/chats(?:\/(?!storage(?:\/|$)).*)?$/.test(pathname);
   const mainClass = [
     'sh-main',
@@ -133,7 +173,6 @@ export const AppShell = memo(function AppShell() {
   ]
     .filter(Boolean)
     .join(' ');
-  const mainRef = useRef<HTMLElement | null>(null);
 
   return (
     <div
@@ -161,9 +200,13 @@ export const AppShell = memo(function AppShell() {
         <>
           <div className="under-lyrics">
             <WallpaperLayer />
-            <CoverTint />
-            <PageGlow />
-            <AmbientGlow />
+            {hasWall && (
+              <>
+                <CoverTint />
+                <PageGlow />
+                <AmbientGlow />
+              </>
+            )}
 
             <ProfileScope id="titlebar">
               <Titlebar open={drawer} toggle={() => setDrawer((v) => !v)} />

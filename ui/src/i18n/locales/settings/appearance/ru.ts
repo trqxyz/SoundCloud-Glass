@@ -183,4 +183,8 @@ export const settingsAppearanceRu = {
   apIconSynthwave: 'Синтвейв',
   apIconCassette: 'Кассета',
   apIconClassic: 'Классика',
+  apGlassTitle: 'Liquid Glass',
+  apGlassDesc: 'Режим главной страницы с пластинкой или полноэкранной обложкой',
+  apGlassVinyl: 'Vinyl Glass',
+  apGlassCinema: 'Cinema Glass',
 } as const;

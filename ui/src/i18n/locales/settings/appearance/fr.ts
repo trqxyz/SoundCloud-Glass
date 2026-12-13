@@ -188,4 +188,8 @@ export const settingsAppearanceFr = {
   apIconSynthwave: 'Synthwave',
   apIconCassette: 'Cassette',
   apIconClassic: 'Classique',
+  apGlassTitle: 'Liquid Glass',
+  apGlassDesc: 'Mise en page accueil en mode vinyle ou pochette plein écran',
+  apGlassVinyl: 'Vinyl Glass',
+  apGlassCinema: 'Cinema Glass',
 } as const;

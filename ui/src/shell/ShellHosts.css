@@ -1,7 +1,7 @@
 .sh-try-wrap {
   position: fixed;
   left: 50%;
-  top: 66px;
+  top: calc(var(--titlebar-height) + 10px);
   transform: translateX(-50%);
   z-index: 95;
 }
@@ -40,7 +40,7 @@
 
 .sh-queue {
   position: fixed;
-  top: 56px;
+  top: var(--titlebar-height);
   right: 0;
   bottom: 0;
   width: 332px;
