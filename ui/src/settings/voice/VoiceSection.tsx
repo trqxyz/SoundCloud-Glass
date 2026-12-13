@@ -1,0 +1,57 @@
+import { memo } from 'react';
+import { useSlice } from '../../core';
+import { ProfileScope } from '../../core/profile';
+import { ActivationCard } from './ActivationCard';
+import { ChatCard } from './ChatCard';
+import { CreditsCard } from './CreditsCard';
+import { HeroCard } from './HeroCard';
+import { HistoryCard } from './HistoryCard';
+import { MicrophonesCard } from './MicrophonesCard';
+import { ModelsCard } from './ModelsCard';
+import { VoicePickerCard } from './VoicePickerCard';
+import { YouCard } from './YouCard';
+import './voice-settings.css';
+import './voice-settings-hero.css';
+import './voice-settings-cards.css';
+import './voice-settings-voices.css';
+import './voice-settings-you.css';
+import './voice-settings-lists.css';
+import './voice-settings-history.css';
+
+export const VoiceSection = memo(function VoiceSection() {
+  const star = useSlice('ui.voice_hero', (h) => h?.star ?? true);
+
+  if (!star) return null;
+
+  return (
+    <>
+      <ProfileScope id="voice-settings-hero">
+        <HeroCard />
+      </ProfileScope>
+      <ProfileScope id="voice-settings-activation">
+        <ActivationCard />
+      </ProfileScope>
+      <ProfileScope id="voice-settings-mics">
+        <MicrophonesCard />
+      </ProfileScope>
+      <ProfileScope id="voice-settings-voices">
+        <VoicePickerCard />
+      </ProfileScope>
+      <ProfileScope id="voice-settings-chat">
+        <ChatCard />
+      </ProfileScope>
+      <ProfileScope id="voice-settings-you">
+        <YouCard />
+      </ProfileScope>
+      <ProfileScope id="voice-settings-models">
+        <ModelsCard />
+      </ProfileScope>
+      <ProfileScope id="voice-settings-history">
+        <HistoryCard />
+      </ProfileScope>
+      <ProfileScope id="voice-settings-credits">
+        <CreditsCard />
+      </ProfileScope>
+    </>
+  );
+});

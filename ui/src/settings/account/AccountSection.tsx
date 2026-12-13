@@ -1,0 +1,76 @@
+import { memo, useCallback, useState } from 'react';
+import { QrLinkSheet } from '../../auth';
+import { rpc, useSlice } from '../../core';
+import { useT } from '../../i18n';
+import { GoPlusUqRow, MobileAccessRow } from '../../mobile-link';
+import { SyncStatusRow } from '../../sync';
+import { Avatar, SmartphoneIcon, UserIcon } from '../../ui';
+import { SettingsBlock, SettingsButton, SettingsCard } from '../primitives';
+
+const ProfileBlock = memo(function ProfileBlock() {
+  const user = useSlice('auth.session', (s) => s?.user ?? null);
+  if (!user) return null;
+  return (
+    <SettingsBlock>
+      <div className="set-inline-row" style={{ gap: 12 }}>
+        <Avatar src={user.avatar_url} alt={user.username} size={42} />
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 14, fontWeight: 600 }}>{user.username}</div>
+          <div className="set-muted">{(user.permalink_url ?? '').replace(/^https?:\/\//, '')}</div>
+        </div>
+      </div>
+    </SettingsBlock>
+  );
+});
+
+export const AccountSection = memo(function AccountSection() {
+  const t = useT();
+  const loggedIn = useSlice('auth.session', (s) => s?.loggedIn ?? false);
+  const [qrOpen, setQrOpen] = useState(false);
+
+  const openQr = useCallback(() => setQrOpen(true), []);
+  const closeQr = useCallback(() => setQrOpen(false), []);
+
+  if (!loggedIn) {
+    return (
+      <SettingsCard
+        title={t('stAccount')}
+        icon={<UserIcon size={17} />}
+        action={
+          <SettingsButton
+            tone="accent"
+            label={t('stSignIn')}
+            onClick={() => {
+              void rpc('api.set_offline_bypass', { enabled: false }).catch(() => {});
+            }}
+          />
+        }
+      />
+    );
+  }
+
+  return (
+    <SettingsCard title={t('stAccount')} icon={<UserIcon size={17} />}>
+      <ProfileBlock />
+      <SyncStatusRow />
+      <MobileAccessRow />
+      <GoPlusUqRow />
+
+      <SettingsBlock>
+        <div className="set-inline-row" style={{ justifyContent: 'space-between' }}>
+          <SettingsButton
+            icon={<SmartphoneIcon size={14} />}
+            label={t('stQrTransfer')}
+            onClick={openQr}
+          />
+          <SettingsButton
+            tone="danger"
+            label={t('stSignOut')}
+            onClick={() => void rpc('auth.logout').catch(() => {})}
+          />
+        </div>
+      </SettingsBlock>
+      <QrLinkSheet open={qrOpen} mode="push" onClose={closeQr} />
+    </SettingsCard>
+  );
+});
