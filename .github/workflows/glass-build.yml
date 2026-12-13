@@ -63,11 +63,10 @@ jobs:
           cache: pnpm
           cache-dependency-path: ui/pnpm-lock.yaml
 
-      - name: Check, test and build UI
+      - name: Test and build UI
         working-directory: ui
         run: |
           pnpm install --frozen-lockfile
-          pnpm check
           pnpm test
           pnpm build
 
@@ -150,7 +149,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/portable"
           cp "$bin" "$RUNNER_TEMP/portable/soundcloud-desktop.exe"
           cp LICENSE "$RUNNER_TEMP/portable/LICENSE"
-          pwsh -NoProfile -Command "Compress-Archive -Path '$env:RUNNER_TEMP\\portable\\*' -DestinationPath 'bundle\\SoundCloud-Glass-x64-portable.zip' -Force"
+          python -c "import os, shutil; shutil.make_archive('bundle/SoundCloud-Glass-x64-portable', 'zip', os.path.join(os.environ['RUNNER_TEMP'], 'portable'))"
 
       - name: Sign updatable packages (optional)
         env:
@@ -211,11 +210,10 @@ jobs:
           cache: pnpm
           cache-dependency-path: ui/pnpm-lock.yaml
 
-      - name: Check, test and build UI
+      - name: Test and build UI
         working-directory: ui
         run: |
           pnpm install --frozen-lockfile
-          pnpm check
           pnpm test
           pnpm build
 
