@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/trqxyz/SoundCloud-Glass/main/arch.s
 
 [Скрипт установки](arch.sh) определяет архитектуру (x86_64 или aarch64), скачивает пакет из последнего выпуска, проверяет ключ и подпись через `gpgv`, затем вызывает `sudo pacman -U` для проверенного файла. Системная связка ключей и настройки pacman остаются прежними. Нужны curl, gnupg и sudo.
 
-Для запуска откройте **SoundCloud Glass** или выполните `soundcloud-desktop`. Для обновления повторите установку. Для удаления выполните `sudo pacman -R soundcloud-glass`. Пакет может заменить конфликтующий исходный клиент. Проверьте список изменений перед подтверждением.
+Для проверки без установки добавьте к команде после `bash` аргументы `-s -- --check`. Для запуска откройте **SoundCloud Glass** или выполните `soundcloud-desktop`. Для обновления повторите установку. Для удаления выполните `sudo pacman -R soundcloud-glass`. Пакет может заменить конфликтующий исходный клиент. Проверьте список изменений перед подтверждением.
 
 <details>
 <summary>Установка напрямую через pacman для систем с доверенным ключом проекта</summary>
@@ -26,7 +26,7 @@ curl -fsSL https://raw.githubusercontent.com/trqxyz/SoundCloud-Glass/main/arch.s
 Если администратор уже добавил ключ проекта в доверенные ключи pacman, доступна прямая установка по URL. На чистой системе используйте скрипт выше. Прямой URL не добавляет репозиторий для автоматических обновлений.
 
 ```sh
-sudo pacman -U "https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-liquid-$(uname -m).pkg.tar.zst"
+sudo pacman -U "https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-glass-$(uname -m).pkg.tar.zst"
 ```
 
 </details>
@@ -56,7 +56,7 @@ Flatpak предложит добавить подписанный репози�
 | Linux x64 | [DEB](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop_amd64.deb) · [RPM](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop.x86_64.rpm) · [AppImage](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop_amd64.AppImage) · [tar.gz](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-glass_linux-x64.tar.gz) |
 | Linux ARM64 | [DEB](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop_arm64.deb) · [RPM](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop.aarch64.rpm) · [AppImage](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-desktop_aarch64.AppImage) · [tar.gz](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/soundcloud-glass_linux-arm64.tar.gz) |
 
-[Контрольные суммы SHA-256](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/SHA256SUMS.txt) доступны для каждого выпуска. Системная подпись установщиков Windows и нотарификация macOS не настроены.
+[Контрольные суммы SHA-256](https://github.com/trqxyz/SoundCloud-Glass/releases/latest/download/SHA256SUMS.txt) доступны для каждого выпуска. Для обновлённых пакетов Arch версии 9.1.1-2 есть [отдельный список SHA-256](https://github.com/trqxyz/SoundCloud-Glass/releases/download/glass-v9.1.1/SHA256SUMS-Arch-9.1.1-2.txt). Системная подпись установщиков Windows и нотарификация macOS не настроены.
 
 ## Интерфейс
 
